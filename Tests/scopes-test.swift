@@ -121,6 +121,19 @@ struct ScopesTest {
             "ancestor and cyclic directory links do not loop or hide other apps",
             SearchScopes.appBundles(in: [links.path]).count == 2)
 
+        // Adobe's layout: a plain-named link one folder down to an app buried deeper than the scan.
+        let adobeScope = root.appendingPathComponent("AdobeScope")
+        let suite = adobeScope.appendingPathComponent("Adobe Creative Cloud")
+        makeDir(suite)
+        let buried = root.appendingPathComponent("Buried/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app")
+        makeApp(buried, version: "6.11")
+        link(suite.appendingPathComponent("Adobe Creative Cloud"), to: buried)
+        link(suite.appendingPathComponent("Gone"), to: root.appendingPathComponent("Nowhere.app"))
+        link(suite.appendingPathComponent("Folder Link"), to: vendor)
+        check(
+            "a plain-named link to an app is indexed under its own name, a dangling one is not",
+            paths(in: [adobeScope.path]) == ["AdobeScope/Adobe Creative Cloud/Adobe Creative Cloud"])
+
         // Cycle detection is per ancestry, so sibling links must not suppress each other.
         link(links.appendingPathComponent("OtherVendor"), to: vendor)
         check(

@@ -72,7 +72,9 @@ its own scope.
 
 Directory symlinks work as scopes, subfolders, and embedded-app folders. App paths stay under the
 configured scope, not the resolved target. The scan skips links back to an ancestor directory to
-prevent cycles.
+prevent cycles. A symlink whose own name has no `.app` but which points to an app counts as that app,
+under the link's name: Adobe installs `/Applications/Adobe Creative Cloud/Adobe Creative Cloud`
+pointing at a bundle nested deeper than the walk goes. A dangling link counts as nothing.
 
 Within one folder, bundles are listed newest `CFBundleShortVersionString` first, compared as numbers
 so `26.6` outranks `9.4`. A tie or an unreadable version falls back to Finder's name order. Because

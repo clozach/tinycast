@@ -79,7 +79,7 @@ enum SearchScopes {
 
         var result: [URL] = []
         for item in newestFirst(scopedItems) {
-            if item.pathExtension == "app" {
+            if item.pathExtension == "app" || isPlainLinkToApp(item) {
                 result.append(contentsOf: withEmbedded(item, ancestors: ancestors))
             } else if subfolderDepth > 0 {
                 result.append(
@@ -88,6 +88,15 @@ enum SearchScopes {
             }
         }
         return result
+    }
+
+    /// Adobe links a plain name to Creative Cloud, which it nests too deep for the scan to reach.
+    private static func isPlainLinkToApp(_ item: URL) -> Bool {
+        guard (try? item.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true else {
+            return false
+        }
+        let target = item.resolvingSymlinksInPath()
+        return target.pathExtension == "app" && FileManager.default.fileExists(atPath: target.path)
     }
 
     /// The scan keeps a bundle ID's first copy, so a folder lists its newest version first.
