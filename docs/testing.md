@@ -139,7 +139,7 @@ If a change touches anything in the right column, the harness on the left is man
 | `emoji-search-test` | `Emoji/Service/EmojiIndex.swift`, `FrequentEmojiStore.swift`, `Scripts/gen-emoji.js`'s keyword format, multilingual search |
 | `command-escape-tap-test` | `Palette/CommandEscapeTap.swift` — dedicated run-loop dispatch while main is blocked, timeout recovery, stale actions, installation cancellation and teardown; private ports and unposted events only |
 | `palette-navigation-test` | `Palette/PaletteState.swift`'s screen motions — `prepare`, `replace`, `push`, `pop` — and hover arming, pointer drift, scroll disarming and highlight tokens |
-| `send-to-test` | Target discovery, frozen rich clipboard payloads, file/image handling, exact-app delivery, focus changes and cancellation |
+| `send-to-test` | Target discovery, frozen rich clipboard payloads, file/image handling, exact-app delivery, focus changes and cancellation; what a held shortcut picks up, and ClipEdge magnet announcements |
 | `send-to-panel-test` | Native search selection, undo/redo, navigation and IME composition before delivery |
 | `dialog-panel-test` | Post-key initial field focus, multiline Target versus Trigger Return, Command-Return, IME and edit Undo/Redo |
 | `teach-test` | Literal target persistence, stable IDs, duplicate triggers, safe Open classification, private atomic writes and failure preservation |
@@ -160,7 +160,7 @@ If a change touches anything in the right column, the harness on the left is man
 | `dictation-volume-test` | Volume recovery across fade steps, user changes, output switching, failed writes and cancellation; injected audio controls only |
 | `dictation-inference-test` | Dictation byte BPE, Fourier/mel features and non-overlapping audio chunks; no downloaded models |
 | `dictation-worker-test` | Dictation's framed channel, worker reuse/switching, removal, cancellation and broken pipes with a fixture helper |
-| `app-switch-test` | `AppSwitcher/Model/` — recency head flip, filtering, both wrap directions, held-trigger recognition, autorepeat suppression, final-key release and cancellation |
+| `app-switch-test` | `AppSwitcher/Model/` — recency head flip, filtering, both wrap directions, held-trigger recognition, autorepeat suppression, final-key release, cancellation, and the hold that picks up instead |
 | `audio-activity-test` | Playing-tab markers, window attribution rules, the pulse envelope and a live Core Audio reader smoke check |
 | `app-window-test` | Shipped app/window coordinators and session — Right drill-down, process scope, held Option expansion/release, Option-letter filtering, activation, parent restoration from app switching and ordinary search, stopped/non-app guards and permission denial (AX/app boundaries mocked) |
 | `fallback-test` | `Launcher/Model/Fallback.swift`, plus the `CommandID` and `Quicklink` ids it is built from |

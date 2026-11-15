@@ -31,6 +31,8 @@ enum SettingsFileSchema {
         case .launcherShortcut:
             return shortcuts.binding(
                 for: key, action: .togglePalette, name: String(localized: "App Launcher"))
+        case .launcherHoldToSend: return bind(settings, \.launcherHoldToSend)
+        case .clipEdgeMagnetSend: return bind(settings, \.clipEdgeMagnetSend)
         case .showInMenuBar: return bind(settings, \.showInMenuBar)
         case .automaticallyCheckForUpdates: return bind(settings, \.automaticallyCheckForUpdates)
         case .popToRootTimeout: return bind(settings, \.popToRootTimeout)
@@ -168,6 +170,8 @@ enum SettingsFileSchema {
 }
 
 extension PopToRootTimeout: SettingsFileRawValue {}
+extension LauncherHoldToSend: SettingsFileRawValue {}
+extension ClipEdgeMagnetSend: SettingsFileRawValue {}
 extension EscapeKeyBehavior: SettingsFileRawValue {}
 extension AppAppearance: SettingsFileRawValue {}
 extension AppLanguage: SettingsFileRawValue {}

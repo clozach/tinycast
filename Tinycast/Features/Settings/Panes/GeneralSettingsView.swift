@@ -14,6 +14,22 @@ struct GeneralSettingsView: View {
                 SettingsRow(title: "Show Launcher", anchor: .generalGlobalShortcuts) {
                     ShortcutRecorder(action: .togglePalette)
                 }
+                Picker(selection: $settings.launcherHoldToSend) {
+                    ForEach(LauncherHoldToSend.allCases) { hold in
+                        Text(hold.title).tag(hold)
+                    }
+                } label: {
+                    SettingsRowTitle(.generalGlobalShortcuts, "Hold to send")
+                    Text("Hold the launcher shortcut to send what is selected in the app in front.")
+                }
+                Picker(selection: $settings.clipEdgeMagnetSend) {
+                    ForEach(ClipEdgeMagnetSend.allCases) { magnets in
+                        Text(magnets.title).tag(magnets)
+                    }
+                } label: {
+                    SettingsRowTitle(.generalGlobalShortcuts, "ClipEdge magnets")
+                    Text("With a ClipEdge magnet on the pointer, the launcher shortcut opens Send to.")
+                }
             } header: {
                 SettingsSectionHeader(.generalGlobalShortcuts)
             }

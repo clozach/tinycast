@@ -18,6 +18,8 @@ enum AppSettingsKey: String, CaseIterable {
     case showInMenuBar = "showInMenuBar"
     case automaticallyCheckForUpdates = "automaticallyCheckForUpdates"
     case popToRootTimeout = "popToRootTimeout"
+    case launcherHoldToSend = "launcherHoldToSendMilliseconds"
+    case clipEdgeMagnetSend = "clipEdgeMagnetSend"
     case contactsRecallMinutes = "contactsRecallMinutes"
     case escapeKeyBehavior = "escapeKeyBehavior"
     case appearance = "appearance"

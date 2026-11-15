@@ -17,6 +17,8 @@ enum SettingsBackupCoverage {
         "emojiGridColumns": .emojiGridColumns,
         "emojiInSearchResults": .emojiInSearchResults,
         "popToRootSeconds": .popToRootTimeout,
+        "launcherHoldToSendMilliseconds": .launcherHoldToSend,
+        "clipEdgeMagnetSend": .clipEdgeMagnetSend,
         "contactsRecallMinutes": .contactsRecallMinutes,
         "escapeKeyBehavior": .escapeKeyBehavior,
         "appearance": .appearance,

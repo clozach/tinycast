@@ -101,7 +101,57 @@ struct AppSwitchTests {
         expect(gesture.trigger == nil, "a disqualified modifier sequence cannot activate on release")
         gesture.begin(.init(keyCode: 122, modifiers: 0, shift: 2))
         expect(gesture.trigger == nil, "a modifier-free trigger has no held sequence")
+        holdChecks(trigger)
         print("\(passes) passed, \(failures) failed")
         if failures > 0 { exit(1) }
+    }
+
+    static func holdChecks(_ trigger: AppSwitchGesture.Trigger) {
+        let start = ContinuousClock.now
+        let due = start + .milliseconds(400)
+        var hold = AppSwitchGesture()
+        hold.begin(trigger)
+        hold.armHold(until: due)
+        expect(!hold.holdIsDue(at: start + .milliseconds(399)), "a press shorter than the delay is a summon")
+        expect(!hold.sample(modifiers: 1, keyIsDown: true), "holding the chord is not a release")
+        expect(hold.holdIsDue(at: due), "the chord still down at the delay picks up")
+        expect(hold.trigger == nil, "a pickup ends the gesture")
+        expect(!hold.holdIsDue(at: due + .seconds(1)), "a pickup fires once")
+        expect(hold.press(keyCode: 49, modifiers: 1) == .ignored, "the held chord cannot then switch apps")
+
+        hold.begin(trigger)
+        hold.armHold(until: due)
+        expect(!hold.sample(modifiers: 1, keyIsDown: false), "Space comes up before the delay")
+        expect(!hold.holdIsDue(at: due + .seconds(1)), "a tap never turns into a pickup later")
+        expect(hold.press(keyCode: 49, modifiers: 1) == .enter, "a tap still leads into app switching")
+
+        hold.begin(trigger)
+        hold.armHold(until: due)
+        hold.noteTriggerReleased()
+        expect(!hold.holdIsDue(at: due), "Carbon's release ends the hold before the poll sees it")
+        expect(hold.trigger != nil, "Carbon's release leaves app switching to the key-state poll")
+
+        hold.begin(trigger)
+        hold.armHold(until: due)
+        expect(!hold.sample(modifiers: 0, keyIsDown: true), "Command released while Space stays down")
+        expect(!hold.holdIsDue(at: due), "a hold without its modifiers is not a pickup")
+
+        hold.begin(trigger)
+        hold.armHold(until: due)
+        hold.cancel()
+        expect(!hold.holdIsDue(at: due), "typing, clicking or an IME before the delay cancels the pickup")
+
+        hold.begin(trigger)
+        hold.keyReleased()
+        hold.armHold(until: start)
+        expect(!hold.holdIsDue(at: due), "only the initial press can be held")
+
+        hold.begin(trigger)
+        hold.armHold(until: due)
+        hold.begin(trigger)
+        expect(!hold.holdIsDue(at: due), "a fresh summon starts without the old deadline")
+
+        hold.begin(trigger)
+        expect(!hold.holdIsDue(at: due + .seconds(10)), "a summon with hold-to-send off never picks up")
     }
 }

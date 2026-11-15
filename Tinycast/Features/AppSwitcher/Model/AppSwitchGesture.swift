@@ -22,6 +22,7 @@ struct AppSwitchGesture: Equatable, Sendable {
 
     private(set) var state: State = .idle
     private var modifiersReleased = false
+    private var holdDeadline: ContinuousClock.Instant?
 
     var trigger: Trigger? {
         switch state {
@@ -37,10 +38,27 @@ struct AppSwitchGesture: Equatable, Sendable {
 
     mutating func begin(_ trigger: Trigger) {
         modifiersReleased = false
+        holdDeadline = nil
         state = trigger.modifiers == 0 ? .idle : .armed(trigger, .down)
     }
 
-    mutating func cancel() { state = .idle; modifiersReleased = false }
+    mutating func cancel() { state = .idle; modifiersReleased = false; holdDeadline = nil }
+
+    /// The initial press, still down at `deadline`, picks up instead of switching.
+    mutating func armHold(until deadline: ContinuousClock.Instant) {
+        guard case .armed(_, .down) = state else { return }
+        holdDeadline = deadline
+    }
+
+    /// Carbon's release can beat the key-state poll, so it alone also ends a pending hold.
+    mutating func noteTriggerReleased() { holdDeadline = nil }
+
+    /// Fires once and ends the gesture, so a held chord never also switches apps.
+    mutating func holdIsDue(at now: ContinuousClock.Instant) -> Bool {
+        guard let holdDeadline, now >= holdDeadline, case .armed(_, .down) = state else { return false }
+        cancel()
+        return true
+    }
 
     mutating func press(keyCode: Int, modifiers: UInt64, isRepeat: Bool = false) -> Action {
         guard !modifiersReleased, let trigger, trigger.matches(keyCode: keyCode, modifiers: modifiers) else {
@@ -66,6 +84,7 @@ struct AppSwitchGesture: Equatable, Sendable {
     }
 
     mutating func keyReleased() {
+        holdDeadline = nil
         switch state {
         case .idle: break
         case .armed(let trigger, _): state = .armed(trigger, .up)

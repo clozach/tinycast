@@ -20,6 +20,40 @@ Paste needs Tinycast's existing Accessibility permission. A closed or unavailabl
 an error; a focus timeout does not redirect the paste to another app. A failed paste leaves the copied
 content on the clipboard for manual use.
 
+## Hold to send
+
+Select something in any app, then press and **hold** the launcher shortcut (⌘Space). After the
+**Hold to send** delay (Settings → General, 0.4 seconds unless changed, or Off), the chooser opens over
+the palette with that selection, and a small card riding the pointer shows what is held. Type a
+destination, press Return. A quick tap still just opens the launcher, and pressing the trigger again
+with ⌘ held still switches apps: a hold needs the key to stay down from the first press.
+
+- **Finder** sends its selected files and folders. Finder answers only to Automation, so the first
+  pickup there asks for Tinycast's permission to control Finder.
+- **Any other app** sends its selected text, read through Accessibility without touching the
+  clipboard.
+- **Nothing selected** leaves the launcher open as a tap would; a hold never falls back to the
+  clipboard.
+
+Escape (or Left with an empty search) closes the chooser and the palette together and returns to the
+app the selection came from, since a pickup never meant to open the launcher. Autorepeated Spaces from
+the still-held key are ignored by the chooser's search field.
+
+## ClipEdge magnets
+
+[ClipEdge](https://github.com/clozach/ClipEdge) attaches clipboard items to the pointer as cursor
+magnets. While one is held, the launcher shortcut opens the chooser with that item instead of the
+launcher, as if it had been picked up with a hold. Settings → General → **ClipEdge magnets** chooses
+which magnets count: **Picked up in ClipEdge** (the default: items picked from its drawer or window),
+**Any magnet** (also the magnet every copy raises) or **Off**. A Quick Look preview never counts.
+
+ClipEdge announces its magnet on the distributed notification `local.codex.ClipEdge.magnet`
+(`state`, `kind`, `changeCount`, and no content); Tinycast asks once at launch with
+`local.codex.ClipEdge.magnet.query`. The item is read from the clipboard, and only while the
+clipboard's change count is still the magnet's. Concealed clipboard content is never offered. After a
+successful send, Tinycast posts `local.codex.ClipEdge.magnet.consume` with that change count and
+ClipEdge drops the magnet; a paste replaces the clipboard, which already ends it.
+
 ## Which content is sent
 
 A selected passage in a content editor or preview wins. Palette search text is a query, so its highlight
@@ -52,8 +86,12 @@ Tinycast's built-in emoji results supply their selected glyph directly.
 
 ## Ownership
 
-`AppCore` owns `SendToCoordinator`. `SendToSource` registers a weak per-window source whose callback is
-refreshed with the view. `PaletteScreen.sendToPayload(at:)` reads the same rows the user sees; Notes and
+`AppCore` owns `SendToCoordinator` and `ClipEdgeMagnetMonitor`. `SendToSource` registers a weak
+per-window source whose callback is refreshed with the view. `SendToCoordinator.Origin` says where an
+item came from — a window, a held shortcut or a ClipEdge magnet — which decides whether leaving the
+chooser also closes the palette. `AppSwitchCoordinator` detects the hold, because the held-trigger
+gesture already owns the launcher chord's key state; `SendToPickup` decides what a pickup holds, and
+`SendToMagnet` draws the card on the pointer. `PaletteScreen.sendToPayload(at:)` reads the same rows the user sees; Notes and
 AI Chat register their own content. A local key monitor makes the command available even in
 non-activating panels and text editors, while shortcut recording keeps ownership of recorded keys.
 
@@ -78,4 +116,10 @@ Extensions feature; extension presentation remains isolated from shared native U
 - In Search apps, ⌘A selects the whole query. Escape and Back return without changing the clipboard.
 - While composing text with an IME, Return commits composition before it can send anything.
 - Click another app while the chooser is open: the chooser and source palette both disappear.
+- Select a word in TextEdit and hold ⌘Space: the chooser shows `Selected in TextEdit`, the card
+  rides the pointer, and Paste into returns the word. Tap ⌘Space instead: the launcher opens as before.
+- Select two files in Finder and hold ⌘Space: Open in lists apps that open both.
+- With nothing selected, hold ⌘Space: the launcher stays, with no chooser.
+- Pick an item up in ClipEdge's drawer, then tap ⌘Space: the chooser offers it; after sending, the
+  magnet leaves the pointer.
 - Run `Scripts/run-tests.sh`, `Scripts/lint.sh`, the Model import check, and a Debug build.

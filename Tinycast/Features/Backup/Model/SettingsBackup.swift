@@ -36,6 +36,8 @@ struct SettingsBackup: Codable {
         var showInMenuBar: Bool?
         var automaticallyCheckForUpdates: Bool?
         var popToRootSeconds: Int?
+        var launcherHoldToSendMilliseconds: Int?
+        var clipEdgeMagnetSend: String?
         var contactsRecallMinutes: Int?
         var escapeKeyBehavior: String?
         var appearance: String?
@@ -153,6 +155,8 @@ extension SettingsBackup {
             showInMenuBar: s.showInMenuBar,
             automaticallyCheckForUpdates: s.automaticallyCheckForUpdates,
             popToRootSeconds: s.popToRootTimeout.rawValue,
+            launcherHoldToSendMilliseconds: s.launcherHoldToSend.rawValue,
+            clipEdgeMagnetSend: s.clipEdgeMagnetSend.rawValue,
             contactsRecallMinutes: s.contactsRecall.rawValue,
             escapeKeyBehavior: s.escapeKeyBehavior.rawValue,
             appearance: s.appearance.rawValue,
@@ -375,6 +379,16 @@ extension SettingsBackup {
         }
         if let secs = s.popToRootSeconds, let timeout = PopToRootTimeout(rawValue: secs) {
             settings.popToRootTimeout = timeout
+            count += 1
+        }
+        if let milliseconds = s.launcherHoldToSendMilliseconds,
+            let hold = LauncherHoldToSend(rawValue: milliseconds)
+        {
+            settings.launcherHoldToSend = hold
+            count += 1
+        }
+        if let raw = s.clipEdgeMagnetSend, let magnets = ClipEdgeMagnetSend(rawValue: raw) {
+            settings.clipEdgeMagnetSend = magnets
             count += 1
         }
         if let minutes = s.contactsRecallMinutes, let window = ContactRecallWindow(rawValue: minutes) {

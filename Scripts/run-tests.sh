@@ -205,7 +205,8 @@ run page-title-test       $L/SearchRelevance.swift \
                           Tinycast/Features/Teach/UI/TeachTitleLoader.swift
 run send-to-focus-test     Tinycast/Features/SendTo/UI/SendToController.swift
 run send-to-test           Tinycast/Features/SendTo/Model/*.swift \
-                           Tinycast/Features/SendTo/Service/*.swift
+                           Tinycast/Features/SendTo/Service/*.swift \
+                           Tinycast/Platform/NotificationToken.swift
 run calc-test              Tinycast/Features/Calculator/Model/*.swift
 run index calc-performance Tinycast/Features/Calculator/Model/*.swift
 run calendar-test          Tinycast/Features/Calendar/Model/*.swift \

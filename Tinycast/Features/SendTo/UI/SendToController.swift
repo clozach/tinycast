@@ -13,6 +13,7 @@ final class SendToController: NSObject, NSWindowDelegate {
 
     func show(
         session: SendToSession, parent: NSWindow?, metrics: InterfaceMetrics,
+        swallowsHeldSpace: Bool = false,
         cancel: @escaping (Bool) -> Void, send: @escaping (SendToTarget) -> Void
     ) {
         let panel = SendToPanel()
@@ -24,6 +25,8 @@ final class SendToController: NSObject, NSWindowDelegate {
         panel.setContentSize(CGSize(width: metrics.size.dialogWidth, height: metrics.size.panelHeight))
         panel.delegate = self
         panel.onKeyDown = { event in
+            // The launcher chord that picked this up may still be down, repeating its Space.
+            if swallowsHeldSpace, event.isARepeat, Int(event.keyCode) == kVK_Space { return true }
             let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
             guard modifiers.isEmpty else { return false }
             switch Int(event.keyCode) {

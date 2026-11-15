@@ -94,6 +94,8 @@ because the app rewrites the file.
     "automaticallyCheckForUpdates": true,
     "popToRootSeconds": 0,
     "contactsRecallMinutes": 5,
+    "launcherHoldToSendMilliseconds": 400,
+    "clipEdgeMagnets": "pickedUp",
     "escapeKeyBehavior": "navigateBackOrClose",
     "autoSwitchInputSource": null,
     "supportReminders": true

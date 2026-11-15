@@ -40,6 +40,24 @@ enum ContactRecallWindow: Int, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// How long the launcher shortcut stays down before it picks up the selection instead.
+enum LauncherHoldToSend: Int, CaseIterable, Identifiable, Sendable {
+    case off = 0
+    case short = 300
+    case standard = 400
+    case long = 600
+    case longer = 1000
+
+    var id: Int { rawValue }
+
+    var delay: Duration? { self == .off ? nil : .milliseconds(rawValue) }
+
+    var title: String {
+        guard let delay else { return String(localized: "Off") }
+        return delay.formatted(.units(allowed: [.seconds], width: .wide, fractionalPart: .show(length: 1)))
+    }
+}
+
 /// How early the join card appears, and how long past the start it stays. See UpcomingWindow.
 enum JoinWindow: Int, CaseIterable, Identifiable, Sendable {
     case one = 1
@@ -235,6 +253,16 @@ final class AppSettings {
     /// How long a closed palette keeps its state before popping back to the root launcher.
     var popToRootTimeout: PopToRootTimeout {
         didSet { defaults.set(popToRootTimeout.rawValue, forKey: Key.popToRootTimeout.rawValue) }
+    }
+
+    /// Holding the launcher shortcut sends the selection. See docs/features/send-to.md.
+    var launcherHoldToSend: LauncherHoldToSend {
+        didSet { defaults.set(launcherHoldToSend.rawValue, forKey: Key.launcherHoldToSend.rawValue) }
+    }
+
+    /// Which ClipEdge magnets open Send to. See docs/features/send-to.md.
+    var clipEdgeMagnetSend: ClipEdgeMagnetSend {
+        didSet { defaults.set(clipEdgeMagnetSend.rawValue, forKey: Key.clipEdgeMagnetSend.rawValue) }
     }
 
     /// How long Search Contacts reopens on the card last acted on. See docs/features/contacts.md.
@@ -755,6 +783,14 @@ final class AppSettings {
         popToRootTimeout =
             PopToRootTimeout(rawValue: defaults.integer(forKey: Key.popToRootTimeout.rawValue))
             ?? .immediately
+        launcherHoldToSend =
+            defaults.object(forKey: Key.launcherHoldToSend.rawValue) == nil
+            ? .standard
+            : LauncherHoldToSend(rawValue: defaults.integer(forKey: Key.launcherHoldToSend.rawValue))
+                ?? .standard
+        clipEdgeMagnetSend =
+            defaults.string(forKey: Key.clipEdgeMagnetSend.rawValue).flatMap(ClipEdgeMagnetSend.init)
+            ?? .pickedUp
         // Absent reads as the default, not as Off: `integer(forKey:)` would say 0.
         contactsRecall =
             defaults.object(forKey: Key.contactsRecallMinutes.rawValue) == nil

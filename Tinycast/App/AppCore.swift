@@ -62,6 +62,7 @@ final class AppCore {
     let runningApps = RunningAppsMonitor()
     let audioActivity = AudioActivityMonitor()
     let appRecency = AppRecencyMonitor()
+    let clipEdgeMagnets = ClipEdgeMagnetMonitor()
     let palette = PaletteState()
     /// Agent slots can show the palette without taking the user's keyboard.
     let paletteIsNonKey = ProcessInfo.processInfo.environment["TINYCAST_PALETTE_NONKEY"] == "1"
@@ -301,6 +302,7 @@ final class AppCore {
             applyAppearance()
             observeEffectiveAppearance()
             sendToCoordinator.start()
+            clipEdgeMagnets.start()
             teachCoordinator.start()
             pinnedEmoji.onPersistenceFailure = { [weak self] in
                 self?.showMessage(String(localized: "Couldn't save Emoji & Symbols pins"), tone: .danger)

@@ -117,6 +117,12 @@ enum SettingsSearchCatalog {
             .generalGlobalShortcuts, "Show Launcher",
             keywords: ["hotkey", "shortcut", "summon", "palette"]),
         .init(
+            .generalGlobalShortcuts, "Hold to send",
+            keywords: ["instant send", "send to", "selection", "hold", "pick up"]),
+        .init(
+            .generalGlobalShortcuts, "ClipEdge magnets",
+            keywords: ["cursor magnet", "clipboard", "send to", "held item"]),
+        .init(
             .generalGeneral, "Language",
             keywords: ["localization", "translation", "locale", "region"]),
         .init(

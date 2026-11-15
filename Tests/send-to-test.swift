@@ -34,6 +34,8 @@ struct SendToTest {
         try targetIdentities(first: first, second: second)
         try snapshots(board: board, root: root, first: first, second: second)
         try await delivery(board: board, file: first)
+        pickups()
+        try await magnets()
         print("\(checks) Send to checks passed")
     }
 
@@ -256,5 +258,70 @@ struct SendToTest {
             fatalError("Cancellation swallowed")
         } catch is CancellationError { checks += 1 }
         check(posted.isEmpty, "cancellation never posts a paste")
+    }
+
+    @MainActor
+    static func pickups() {
+        var finderAsked = 0
+        let finder = SendToPickup.capture(
+            bundleID: SendToPickup.finderBundleID, appName: "Finder",
+            finderPaths: { finderAsked += 1; return ["/tmp/a.txt", "/tmp/folder/"] },
+            selectedText: { fatalError("Finder's own selection wins") })
+        check(finder?.payload == .files([URL(fileURLWithPath: "/tmp/a.txt"), URL(fileURLWithPath: "/tmp/folder/")]),
+            "a Finder pickup sends its selected items")
+        check(finder?.source == "Selected in Finder", "the pickup names the app it came from")
+        check(finderAsked == 1, "Finder is asked once")
+        let renaming = SendToPickup.capture(
+            bundleID: SendToPickup.finderBundleID, appName: "Finder", finderPaths: { [] },
+            selectedText: { "draft name" })
+        check(renaming?.payload == .text("draft name"), "selected text counts when Finder has no items")
+        check(SendToPickup.capture(
+            bundleID: SendToPickup.finderBundleID, appName: "Finder", finderPaths: { nil },
+            selectedText: { nil }) == nil, "a refused Finder with no text picks up nothing")
+        let text = SendToPickup.capture(
+            bundleID: "com.apple.Safari", appName: "Safari",
+            finderPaths: { fatalError("only Finder is scripted") }, selectedText: { "a passage" })
+        check(text?.payload == .text("a passage"), "another app's selected text is the pickup")
+        check(SendToPickup.capture(
+            bundleID: "com.apple.Safari", appName: "Safari", finderPaths: { nil },
+            selectedText: { "" }) == nil, "an empty selection leaves the launcher as it was")
+        check(SendToPickup.capture(
+            bundleID: nil, appName: "Tool", finderPaths: { nil }, selectedText: { nil }) == nil,
+            "nothing selected never falls back to the clipboard")
+    }
+
+    @MainActor
+    static func magnets() async throws {
+        let held = ClipEdgeMagnet(announcement: ["state": "held", "kind": "pickedUp", "changeCount": 41])
+        check(held == ClipEdgeMagnet(kind: .pickedUp, changeCount: 41), "a held announcement parses")
+        check(held?.holds(changeCount: 41) == true, "the magnet still owns the clipboard it carries")
+        check(held?.holds(changeCount: 42) == false, "a newer copy means the clipboard is no longer the magnet's")
+        check(ClipEdgeMagnet(announcement: ["state": "released", "kind": "pickedUp", "changeCount": 41]) == nil,
+            "a released magnet is not held")
+        check(ClipEdgeMagnet(announcement: ["state": "held", "kind": "magic", "changeCount": 41]) == nil,
+            "an unknown kind is ignored")
+        check(ClipEdgeMagnet(announcement: ["state": "held", "kind": "copied"]) == nil,
+            "an announcement without its clipboard is ignored")
+        check(ClipEdgeMagnet(announcement: nil) == nil, "no payload is no magnet")
+        check(!ClipEdgeMagnetSend.off.accepts(.pickedUp), "Off sends no magnet")
+        check(ClipEdgeMagnetSend.pickedUp.accepts(.pickedUp), "a pickup is sent by default")
+        check(!ClipEdgeMagnetSend.pickedUp.accepts(.copied), "an on-copy magnet leaves the launcher alone by default")
+        check(ClipEdgeMagnetSend.any.accepts(.copied), "Any magnet sends an on-copy magnet")
+        check(!ClipEdgeMagnetSend.any.accepts(.previewed), "a Quick Look preview is never a held item")
+
+        let center = DistributedNotificationCenter.default()
+        let names = ClipEdgeMagnet.Names(prefix: "send-to-test.\(UUID().uuidString).magnet")
+        let name = Notification.Name(names.announcement)
+        let monitor = ClipEdgeMagnetMonitor(center: center, names: names)
+        monitor.start()
+        let userInfo: [String: Any] = ["state": "held", "kind": "copied", "changeCount": 7]
+        center.postNotificationName(name, object: nil, userInfo: userInfo, deliverImmediately: true)
+        for _ in 0..<100 where monitor.held == nil { try await Task.sleep(for: .milliseconds(20)) }
+        check(monitor.held == ClipEdgeMagnet(kind: .copied, changeCount: 7), "the monitor follows ClipEdge's announcement")
+        monitor.consume(ClipEdgeMagnet(kind: .copied, changeCount: 7))
+        check(monitor.held == nil, "consuming a magnet forgets it at once")
+        center.postNotificationName(name, object: nil, userInfo: ["state": "released"], deliverImmediately: true)
+        try await Task.sleep(for: .milliseconds(100))
+        check(monitor.held == nil, "a released magnet stays released")
     }
 }

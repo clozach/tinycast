@@ -51,16 +51,21 @@ final class AppSwitchCoordinator {
         defer { pendingShortcut = nil }
         guard let shortcut = pendingShortcut, core.paletteCoordinator.isVisible else { return }
         presentedQuery = core.palette.query
+        if action == .togglePalette, core.sendToCoordinator.offerClipEdgeMagnet(over: paletteWindow) { return }
         gesture.begin(.init(
             keyCode: shortcut.carbonKeyCode,
             modifiers: UInt64(shortcut.modifierFlags.intersection(Self.modifiers).rawValue),
             shift: UInt64(NSEvent.ModifierFlags.shift.rawValue),
             commandOwnsRepeat: action == .extensionCommand(entryID: ExtensionCoordinator.glyphPickerID)))
+        if action == .togglePalette, let delay = core.settings.launcherHoldToSend.delay {
+            gesture.armHold(until: .now + delay)
+        }
         watchRelease()
     }
 
     func hotKeyReleased(_ action: HotKeyAction) {
         guard core.hotKeys.binding(for: action)?.shortcut?.carbonKeyCode == gesture.trigger?.keyCode else { return }
+        gesture.noteTriggerReleased()
         sampleRelease()
     }
 
@@ -175,6 +180,8 @@ final class AppSwitchCoordinator {
         return true
     }
 
+    private var paletteWindow: NSWindow? { core.paletteCoordinator.anchorView?.window }
+
     private static var heldModifiers: UInt64 {
         let flags = NSEvent.ModifierFlags(rawValue: UInt(CGEventSource.flagsState(.combinedSessionState).rawValue))
         return UInt64(flags.intersection(modifiers).rawValue)
@@ -189,6 +196,8 @@ final class AppSwitchCoordinator {
         let keyDown = CGEventSource.keyState(.combinedSessionState, key: CGKeyCode(trigger.keyCode))
         if gesture.sample(modifiers: Self.heldModifiers, keyIsDown: keyDown) {
             activate(at: core.palette.selection)
+        } else if gesture.holdIsDue(at: .now) {
+            core.sendToCoordinator.pickUp(from: core.paletteCoordinator.targetApp, over: paletteWindow)
         }
         if gesture.trigger == nil { releaseTask?.cancel(); releaseTask = nil }
     }

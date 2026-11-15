@@ -81,7 +81,7 @@ launchers. We accept that to keep the app simple.
 - **Drop-down choices for custom command inputs.** ([#1512](https://github.com/abue-ammar/tinycast/issues/1512))
 - **Keep the palette open after a command shows a message.** ([#1478](https://github.com/abue-ammar/tinycast/issues/1478))
 - **Jump from the launcher to an app's shortcut setting.** Go through Settings. ([#981](https://github.com/abue-ammar/tinycast/issues/981))
-- **Act on selected text or files from anywhere (LaunchBar's Instant Send).** ([#1323](https://github.com/abue-ammar/tinycast/issues/1323))
+- **Act on selected text or files from anywhere (LaunchBar's Instant Send).** ([#1323](https://github.com/abue-ammar/tinycast/issues/1323)) The clozach fork has it as [Hold to send](features/send-to.md#hold-to-send).
 - **Apps inside Parallels Desktop.** ([#1603](https://github.com/abue-ammar/tinycast/issues/1603))
 - **Small palette quirks we keep:** dragging an app out makes a Desktop alias, a dragged palette can
   move off centre when the screen resolution changes, and very fast drags can stutter a little.

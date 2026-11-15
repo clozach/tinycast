@@ -43,6 +43,8 @@ Tinycast is **free, and it stays that way**. If you enjoy it, consider buying a 
 - **App launcher** — fuzzy-search and launch anything, pin favorites, see what's running, quit an app
   or every app at once.
 - **Global hotkey** — one shortcut summons the palette from anywhere.
+- **Send to** — send a result, a passage or a file to another app; hold the launcher shortcut to
+  pick up what is selected in any app and send it (LaunchBar's Instant Send).
 - **Per-app hotkeys** — bind a key to an app; press it to toggle (focus/hide).
 - **Search Files** — open files and folders from the folders you choose, through Spotlight, with no
   index of our own.
@@ -105,7 +107,12 @@ Tinycast is self-signed, so clear the flag once:
 **Accessibility** — needed when Tinycast pastes or expands text into another app, and the only
 permission snippet keyword expansion needs. You're prompted when you first use a feature that needs
 it; grant access in **System Settings → Privacy & Security → Accessibility**. Snippets ship
-disabled, and keystrokes are matched locally, never stored and never sent anywhere.
+disabled, and keystrokes are matched locally, never stored and never sent anywhere. Hold to send reads
+the selected text of the app in front through the same permission.
+
+**Automation of Finder** — asked the first time you hold the launcher shortcut over a Finder
+selection, so Tinycast can read which files are selected. Extensions that ask for the Finder
+selection use the same permission.
 
 ## Using it
 

@@ -11,6 +11,9 @@ The palette becomes a list of open applications with the previous application se
   B, A, C, D, E. The second subsequent press selects A, and further presses wrap forward.
   Adding Shift reverses later steps; the first subsequent press still selects B.
 - Autorepeat and duplicate delivery of one press never advance the selection.
+- The launcher chord held down past the Hold to send delay picks up the selection instead
+  ([Send to](send-to.md#hold-to-send)). Switching needs the trigger released and pressed again, so the
+  two never overlap, and a pickup ends the gesture.
 - While switching, activation waits for both the trigger key and all momentary modifiers to be up.
   Escape, including Command-Escape while Command remains held, dismisses to the original application.
 - Typing, navigation keys, composition, clicking, scrolling, another shortcut or opening a menu or
