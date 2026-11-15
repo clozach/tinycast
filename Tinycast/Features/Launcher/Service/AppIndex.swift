@@ -657,7 +657,10 @@ final class AppIndex {
                 guard paths.insert(path).inserted else { continue }
                 let bundle = Bundle(url: url)
                 let bundleID = bundle?.bundleIdentifier
-                let fileName = EntryNaming.strippingAppExtension(url.lastPathComponent)
+                // A plain-named link (Adobe's) keeps its own name as a second title, not the first.
+                let linkName = url.pathExtension == "app" ? nil : url.lastPathComponent
+                let fileName = EntryNaming.strippingAppExtension(
+                    linkName == nil ? url.lastPathComponent : URL(fileURLWithPath: path).lastPathComponent)
                 // Finder's rule: LaunchServices ignores a display name the file name contradicts.
                 let names = cache.names(
                     for: url, base: fileName, developmentRegion: bundle?.developmentLocalization)
@@ -673,6 +676,7 @@ final class AppIndex {
                     installedAt: try? url.resourceValues(forKeys: [.addedToDirectoryDateKey])
                         .addedToDirectoryDate)
                 entry.addAlternateTitle(fileName)
+                if let linkName { entry.addAlternateTitle(linkName) }
                 if let bundleID {
                     if let first = indexByBundleID[bundleID] {
                         entry.primaryInstallationID = result[first].id

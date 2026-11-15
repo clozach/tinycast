@@ -31,6 +31,7 @@ struct AppInstallationTest {
             try await testLocalizedIndex(root, language: CommandLine.arguments[argument + 1])
         } else {
             try await testIndex(root)
+            try await testPlainLink(root)
             try await testLanguageOverride(root)
             if ProcessInfo.processInfo.environment["TINYCAST_TEST_APP_LAUNCH"] == "1"
                 || CommandLine.arguments.contains("--launch")
@@ -185,6 +186,31 @@ struct AppInstallationTest {
             "the last installation regains single-app actions",
             index.apps.first { $0.bundleID == id }?.primaryInstallationID == nil)
         await ranking.flush()
+    }
+
+    private static func testPlainLink(_ root: URL) async throws {
+        let scope = root.appendingPathComponent("PlainLinkScope", isDirectory: true)
+        let buried = root.appendingPathComponent("Buried/Vendor Suite/ACC/Creative Cloud.app", isDirectory: true)
+        try makeApp(buried, id: "com.example.creative-cloud", version: "6.11")
+        let suite = scope.appendingPathComponent("Adobe Creative Cloud", isDirectory: true)
+        try FileManager.default.createDirectory(at: suite, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(
+            at: suite.appendingPathComponent("Adobe Creative Cloud"), withDestinationURL: buried)
+        let domain = scratchSuiteName("plain-link-test")
+        let defaults = UserDefaults(suiteName: domain)!
+        defer { discardSuite(domain, defaults) }
+        let settings = AppSettings()
+        settings.searchScopes = [scope.path]
+        let index = AppIndex(
+            ranking: LauncherRankingStore(fileURL: root.appendingPathComponent("plain-link-ranking.json")),
+            aliases: AliasStore(defaults: defaults))
+        index.start(settings: settings)
+        await index.refresh()
+        let cloud = index.apps.first { $0.bundleID == "com.example.creative-cloud" }
+        check("a plain-named link to a buried app is indexed", cloud != nil)
+        check("it is titled by the app's own name, which ranks from its first letter", cloud?.name == "Creative Cloud")
+        check("the link's own name stays findable", cloud?.alternateTitles.contains("Adobe Creative Cloud") == true)
+        check("it opens through the link the scope holds", cloud?.url.lastPathComponent == "Adobe Creative Cloud")
     }
 
     private static func testLanguageOverride(_ root: URL) async throws {
