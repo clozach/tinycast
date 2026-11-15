@@ -146,7 +146,8 @@ enum EmojiGridColumns { case six }
 enum EmojiGridZoom { case actualSize }
 struct PasteTarget: Equatable {}
 struct KeyShortcut { let carbonKeyCode: Int; let modifierFlags: NSEvent.ModifierFlags }
-enum HotKeyAction { case togglePalette }
+enum HotKeyAction: Equatable { case togglePalette, extensionCommand(entryID: String) }
+enum ExtensionCoordinator { static let glyphPickerID = "fixture.glyph-picker" }
 struct AppEntry {
     enum Kind { case application, command }
     let kind: Kind
@@ -158,12 +159,20 @@ struct HotKeyBinding { let shortcut: KeyShortcut? }
 @MainActor final class HotKeys {
     func binding(for action: HotKeyAction) -> HotKeyBinding? { nil }
 }
-@MainActor final class AppSettings { var navigationEnabled = true }
+struct LauncherHoldToSend { var delay: Duration? }
+@MainActor final class AppSettings {
+    var navigationEnabled = true
+    var launcherHoldToSend = LauncherHoldToSend(delay: nil)
+}
 @MainActor final class AppIndex {
     enum Command { case switchWindows, switchWindowsBackwards }
     func setCommandsVisible(_ commands: [Command], _ visible: Bool) {}
 }
-@MainActor final class SendToCoordinator { var isPresented = false }
+@MainActor final class SendToCoordinator {
+    var isPresented = false
+    func offerClipEdgeMagnet(over parent: NSWindow?) -> Bool { false }
+    @discardableResult func pickUp(from app: NSRunningApplication?, over parent: NSWindow?) -> Bool { false }
+}
 @MainActor enum Permissions {
     static var allowed = true
     static func ensureAccessibility() -> Bool { allowed }
@@ -229,6 +238,7 @@ struct HotKeyBinding { let shortcut: KeyShortcut? }
     var isVisible = true
     var lastRestoreFocus = true
     var targetApp: NSRunningApplication? { nil }
+    var anchorView: NSView? { nil }
     init(core: AppCore) { self.core = core }
     func isShowing(_ mode: PaletteMode) -> Bool { isVisible && core.palette.mode == mode }
     func showPalette(mode: PaletteMode) { core.palette.prepare(mode: mode); core.windowSwitchCoordinator.load() }
