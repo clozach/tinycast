@@ -44,7 +44,7 @@ struct ExtensionInstaller: Sendable {
         try await inWorkspace(onProgress: onProgress) { workspace in
             onProgress(.downloading)
             return try await preparePrebuilt(from: listing.downloadURL, in: workspace)
-        }
+        } install: { try ExtensionCatalog.install(from: $0, expectedName: listing.name) }
     }
 
     /// Only the build is copied out; the source and its dependencies go with the workspace.
@@ -65,7 +65,8 @@ struct ExtensionInstaller: Sendable {
 
     /// Copies into place before the workspace goes, so it hands back the install.
     private func inWorkspace(
-        onProgress: (Progress) -> Void, prepare: (URL) async throws -> URL
+        onProgress: (Progress) -> Void, prepare: (URL) async throws -> URL,
+        install: (URL) throws -> InstalledExtension = { try ExtensionCatalog.install(from: $0) }
     ) async throws -> InstalledExtension {
         let workspace = ExtensionCleanup.workspace(in: FileManager.default.temporaryDirectory)
         try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
@@ -73,7 +74,7 @@ struct ExtensionInstaller: Sendable {
 
         let prepared = try await prepare(workspace)
         onProgress(.installing)
-        return try ExtensionCatalog.install(from: prepared)
+        return try install(prepared)
     }
 
     // MARK: - Prebuilt

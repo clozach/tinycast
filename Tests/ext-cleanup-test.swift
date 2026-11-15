@@ -205,7 +205,13 @@ struct ExtensionCleanupTests {
                     atPath: installed.directory.appendingPathComponent("main.js.map").path),
                 "command source maps remain excluded")
             try FileManager.default.removeItem(at: source.appendingPathComponent("node_modules"))
-            let replaced = try ExtensionCatalog.install(from: source, in: destination)
+            var discarded: [URL] = []
+            let replaced = try ExtensionCatalog.install(
+                from: source, in: destination,
+                discard: { discarded.append($0); try FileManager.default.removeItem(at: $0) })
+            expect(discarded.map(\.lastPathComponent) == ["fixture"], "the replaced version is handed to the Trash")
+            let leftovers = try FileManager.default.contentsOfDirectory(atPath: destination.path)
+            expect(leftovers == ["fixture"], "no staging folder outlives the swap")
             expect(
                 !FileManager.default.fileExists(
                     atPath: replaced.directory.appendingPathComponent("node_modules").path),
@@ -215,6 +221,52 @@ struct ExtensionCleanupTests {
         } catch {
             expect(false, "install fixture failed: \(error)")
         }
+    }
+
+    static func unsafeOrForeignManifestsAreRefused() {
+        expect(ExtensionCatalog.folderName(for: "coffee") == "coffee", "an ordinary name is its folder")
+        expect(ExtensionCatalog.folderName(for: "@scope/tool") == "@scope-tool", "a scoped name stays one folder")
+        for unsafe in ["..", ".", ".hidden", "", "a:b"] {
+            expect(ExtensionCatalog.folderName(for: unsafe) == nil, "\(unsafe.debugDescription) is never a folder")
+        }
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ext-refuse-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let destination = base.appendingPathComponent("installed", isDirectory: true)
+        let keep = destination.appendingPathComponent("coffee/main.js")
+        func source(_ manifest: String) throws -> URL {
+            let folder = base.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data(manifest.utf8).write(to: folder.appendingPathComponent("package.json"))
+            try Data("module.exports = {};".utf8).write(to: folder.appendingPathComponent("main.js"))
+            return folder
+        }
+        func refused(_ manifest: String, expectedName: String? = nil) -> Bool {
+            do {
+                _ = try ExtensionCatalog.install(
+                    from: try source(manifest), in: destination, expectedName: expectedName,
+                    discard: { _ in fatalError("a refused install never discards") })
+                return false
+            } catch { return true }
+        }
+        do {
+            try FileManager.default.createDirectory(
+                at: keep.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data("original".utf8).write(to: keep)
+        } catch {
+            expect(false, "refusal fixture failed: \(error)")
+            return
+        }
+        let command = #""commands":[{"name":"main","title":"Main","mode":"no-view"}]"#
+        expect(refused(#"{"name":"..","title":"Up","# + command + "}"), "a manifest named .. is refused")
+        expect(
+            refused(#"{"name":"coffee","title":"X","commands":[{"name":"../main","title":"M","mode":"no-view"}]}"#),
+            "a command that escapes its folder is refused")
+        expect(
+            refused(#"{"name":"coffee","title":"Coffee","# + command + "}", expectedName: "tea"),
+            "an update naming another extension is refused")
+        let original = try? String(contentsOf: keep, encoding: .utf8)
+        expect(original == "original", "refusals leave the installed extension untouched")
     }
 
     static func main() {
@@ -227,6 +279,7 @@ struct ExtensionCleanupTests {
         workspaceIsSweptByItsOwnPrefix()
         executableAssetsAreRestored()
         bundledDependenciesSurviveInstall()
+        unsafeOrForeignManifestsAreRefused()
 
         print(failures == 0 ? "Extension cleanup tests passed" : "\(failures) tests failed")
         exit(failures == 0 ? 0 : 1)

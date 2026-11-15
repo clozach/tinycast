@@ -10,6 +10,7 @@ struct ExtensionVersionStoreTests {
         reconciling()
         forgetting()
         persisting()
+        remembering()
 
         print(failures == 0 ? "\nALL PASSED" : "\n\(failures) FAILED")
         print("\(passes) passed, \(failures) failed")
@@ -69,6 +70,22 @@ struct ExtensionVersionStoreTests {
         check(
             "a missing file starts empty",
             ExtensionVersionStore(fileURL: makeFile()).tracked.isEmpty)
+    }
+
+    static func remembering() {
+        print("\n# remembering the replaced version")
+        let file = makeFile()
+        defer { try? FileManager.default.removeItem(at: file) }
+        let store = ExtensionVersionStore(fileURL: file)
+        store.record("a1", for: "coffee")
+        check("a first install has nothing replaced", store.previousCommitSHA(for: "coffee") == nil)
+        store.record("b2", for: "coffee")
+        check("an update remembers the commit it replaced", store.previousCommitSHA(for: "coffee") == "a1")
+        store.record("b2", for: "coffee")
+        check("reinstalling the same commit keeps what it replaced", store.previousCommitSHA(for: "coffee") == "a1")
+        check(
+            "the replaced commit survives a relaunch",
+            ExtensionVersionStore(fileURL: file).previousCommitSHA(for: "coffee") == "a1")
     }
 
     // MARK: - Helpers

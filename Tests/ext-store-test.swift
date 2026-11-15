@@ -111,11 +111,15 @@ struct ExtensionStoreTests {
            "icons":{"light":"https://files.raycast.com/icon","dark":null},
            "commands":[{"name":"caffeinate"},{"name":"decaffeinate"}],
            "download_count":124218,"status":"active",
-           "download_url":"https://example.com/coffee.zip",
+           "download_url":"https://extensions.raycast-releases.com/coffee.zip",
            "commit_sha":"c325a1a","relative_path":"extensions/coffee/"},
           {"id":"def","name":"gone","title":"Gone","status":"active"},
           {"id":"ghi","name":"dead","title":"Dead","status":"kill_listed",
-           "download_url":"https://example.com/dead.zip"}
+           "download_url":"https://extensions.raycast-releases.com/dead.zip"},
+          {"id":"jkl","name":"plain","title":"Plain","status":"active",
+           "download_url":"http://extensions.raycast-releases.com/plain.zip"},
+          {"id":"mno","name":"elsewhere","title":"Elsewhere","status":"active",
+           "download_url":"https://raycast-releases.com.example.net/elsewhere.zip"}
         ]}
         """
 
@@ -137,7 +141,18 @@ struct ExtensionStoreTests {
         // The fixture's `dark` is null, so the other side has to stand in for it.
         check("a missing side falls back", coffee.iconURL(isDark: true)?.absoluteString == icon)
         check(
-            "the download is the zip", coffee.downloadURL.absoluteString == "https://example.com/coffee.zip")
+            "the download is the zip",
+            coffee.downloadURL.absoluteString == "https://extensions.raycast-releases.com/coffee.zip")
+        check(
+            "Raycast's hosts over HTTPS are trusted",
+            ExtensionStoreResponse.isTrustedDownload(URL(string: "https://www.raycast.com/a.zip")!)
+                && ExtensionStoreResponse.isTrustedDownload(URL(string: "https://raycast-releases.com/a.zip")!))
+        check(
+            "plain HTTP, look-alike and foreign hosts are not",
+            !ExtensionStoreResponse.isTrustedDownload(URL(string: "http://www.raycast.com/a.zip")!)
+                && !ExtensionStoreResponse.isTrustedDownload(URL(string: "https://evilraycast.com/a.zip")!)
+                && !ExtensionStoreResponse.isTrustedDownload(URL(string: "https://example.com/a.zip")!)
+                && !ExtensionStoreResponse.isTrustedDownload(URL(fileURLWithPath: "/tmp/a.zip")))
         check("the version is read", coffee.commitSHA == "c325a1a")
 
         check(
@@ -160,14 +175,14 @@ struct ExtensionStoreTests {
 
         let entry = """
             {"id":"abc","name":"coffee","commit_sha":"d4e5","status":"active",
-             "download_url":"https://example.com/coffee.zip"}
+             "download_url":"https://extensions.raycast-releases.com/coffee.zip"}
             """
         check(
             "a lookup's single entry parses",
             (try? ExtensionStoreResponse.parseEntry(Data(entry.utf8)))??.commitSHA == "d4e5")
         let delisted = """
             {"id":"abc","name":"coffee","status":"kill_listed",
-             "download_url":"https://example.com/coffee.zip"}
+             "download_url":"https://extensions.raycast-releases.com/coffee.zip"}
             """
         check(
             "a de-listed lookup offers nothing",

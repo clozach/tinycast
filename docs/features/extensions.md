@@ -588,6 +588,17 @@ A lookup that fails is skipped rather than reported, so a flaky network never in
 Updating is a store install of that listing, which replaces only the extension's directory — its
 preferences, storage and icon carry over.
 
+An install is guarded, because an extension runs as the user once it is in place:
+
+- The zip must come over HTTPS from `raycast.com` or `raycast-releases.com`, redirects included;
+  a listing pointing anywhere else is not offered.
+- An update must name the extension it updates, so one listing can never take over another's folder,
+  storage or sign-ins. A manifest or command name has to be one visible path segment (no `..`, no
+  leading dot).
+- The new copy is staged beside the old one and swapped in only once complete, and the version it
+  replaces goes to the Trash. `extension-versions.json` keeps the replaced commit as
+  `previousCommitSHA`, so the change between the two can be looked up on GitHub.
+
 ## Shortcuts
 
 A global shortcut binds to a **command**, not to an extension — a shortcut has to land on one thing to

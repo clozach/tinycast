@@ -117333,6 +117333,58 @@
         }
       }
     },
+    "The download came from an unexpected address: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Download kam von einer unerwarteten Adresse: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descarga llegó desde una dirección inesperada: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement provient d’une adresse inattendue : %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想定外のアドレスからダウンロードされました: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상하지 못한 주소에서 다운로드되었습니다: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O download veio de um endereço inesperado: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка пришла с неожиданного адреса: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载来自意外的地址：%@"
+          }
+        }
+      }
+    },
     "The download did not finish. %@" : {
       "localizations" : {
         "de" : {
@@ -121287,6 +121339,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已勾选的项目，合为一个 .tinycast 文件。"
+          }
+        }
+      }
+    },
+    "The update for %@ names a different extension, %@, so it wasn't installed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Update für %1$@ nennt eine andere Erweiterung, %2$@, und wurde daher nicht installiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update for %1$@ names a different extension, %2$@, so it wasn't installed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La actualización de %1$@ indica otra extensión, %2$@, así que no se instaló."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mise à jour de %1$@ désigne une autre extension, %2$@ ; elle n’a donc pas été installée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のアップデートが別の拡張機能（%2$@）を指しているため、インストールしませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 업데이트가 다른 확장 프로그램(%2$@)을 가리켜 설치하지 않았습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A atualização de %1$@ indica outra extensão, %2$@, então não foi instalada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновление для %1$@ указывает на другое расширение (%2$@), поэтому оно не установлено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的更新指向另一个扩展（%2$@），因此未安装。"
           }
         }
       }
@@ -139759,6 +139869,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”失败"
+          }
+        }
+      }
+    },
+    "“%@” can't be an extension's folder name, so it wasn't installed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ kann nicht der Ordnername einer Erweiterung sein und wurde daher nicht installiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» no puede ser el nombre de la carpeta de una extensión, así que no se instaló."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » ne peut pas servir de nom de dossier d’extension ; elle n’a donc pas été installée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は拡張機能のフォルダ名に使えないため、インストールしませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 확장 프로그램 폴더 이름으로 쓸 수 없어 설치하지 않았습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não pode ser o nome da pasta de uma extensão, então não foi instalada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» не может быть именем папки расширения, поэтому оно не установлено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”不能用作扩展的文件夹名称，因此未安装。"
           }
         }
       }

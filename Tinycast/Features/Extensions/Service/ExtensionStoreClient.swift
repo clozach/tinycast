@@ -29,8 +29,14 @@ struct ExtensionStoreClient: Sendable {
         return try ExtensionStoreResponse.parseEntry(try await get(url))
     }
 
+    /// A redirect off Raycast's hosts is refused, not followed into an install.
     func download(_ url: URL) async throws -> Data {
-        try await get(url)
+        let (data, finalURL) = try await fetch(url)
+        guard ExtensionStoreResponse.isTrustedDownload(finalURL) else {
+            throw ExtensionStoreError.downloadFailed(
+                String(localized: "The download came from an unexpected address: \(finalURL.host ?? finalURL.absoluteString)"))
+        }
+        return data
     }
 
     // MARK: - GitHub
@@ -93,6 +99,10 @@ struct ExtensionStoreClient: Sendable {
     // MARK: - Fetching
 
     private func get(_ url: URL) async throws -> Data {
+        try await fetch(url).data
+    }
+
+    private func fetch(_ url: URL) async throws -> (data: Data, finalURL: URL) {
         let isGitHubAPI = url.host == "api.github.com"
         var request = URLRequest(url: url)
         // GitHub serves the old media type without it, and rejects a request with no user agent.
@@ -101,7 +111,8 @@ struct ExtensionStoreClient: Sendable {
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         }
         let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { return data }
+        let finalURL = response.url ?? url
+        guard let http = response as? HTTPURLResponse else { return (data, finalURL) }
         guard (200..<300).contains(http.statusCode) else {
             // Anonymous, so a private repository answers exactly like a missing one.
             if isGitHubAPI, http.statusCode == 404 {
@@ -118,6 +129,6 @@ struct ExtensionStoreClient: Sendable {
             }
             throw ExtensionStoreError.downloadFailed("HTTP \(http.statusCode)")
         }
-        return data
+        return (data, finalURL)
     }
 }

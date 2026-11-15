@@ -178,6 +178,8 @@ enum ExtensionCatalog {
         case noBuiltCommands(String)
         case wrongPlatform(String)
         case copyFailed(String)
+        case unsafeName(String)
+        case unexpectedName(expected: String, found: String)
 
         var errorDescription: String? {
             switch self {
@@ -197,19 +199,33 @@ enum ExtensionCatalog {
                 return String(localized: "\(name) doesn't support macOS.")
             case .copyFailed(let reason):
                 return String(localized: "Couldn't install the extension: \(reason)")
+            case .unsafeName(let name):
+                return String(localized: "“\(name)” can't be an extension's folder name, so it wasn't installed.")
+            case .unexpectedName(let expected, let found):
+                return String(
+                    localized: "The update for \(expected) names a different extension, \(found), so it wasn't installed.")
             }
         }
     }
 
-    /// Manifest, built commands, `assets/` and any bundled `node_modules` — never `.js.map`s.
+    /// Never `.js.map`s; the version it replaces goes to the Trash once the new one is staged.
     @discardableResult
     static func install(
-        from source: URL, in directory: URL = ExtensionCatalog.extensionsDirectory()
+        from source: URL, in directory: URL = ExtensionCatalog.extensionsDirectory(),
+        expectedName: String? = nil,
+        discard: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
     ) throws -> InstalledExtension {
         guard let manifest = try? ExtensionManifest.load(directory: source) else {
             throw InstallError.notAnExtension(source)
         }
         guard manifest.supportsMacOS else { throw InstallError.wrongPlatform(manifest.title) }
+        if let expectedName, expectedName != manifest.name {
+            throw InstallError.unexpectedName(expected: expectedName, found: manifest.name)
+        }
+        guard let folder = folderName(for: manifest.name) else { throw InstallError.unsafeName(manifest.name) }
+        if let unsafe = manifest.commands.first(where: { folderName(for: $0.name) != $0.name }) {
+            throw InstallError.unsafeName(unsafe.name)
+        }
 
         let fm = FileManager.default
         let built = manifest.commands.filter {
@@ -217,30 +233,32 @@ enum ExtensionCatalog {
         }
         guard !built.isEmpty else { throw InstallError.noBuiltCommands(manifest.title) }
 
-        let destination = directory.appendingPathComponent(
-            manifest.name.replacingOccurrences(of: "/", with: "-"), isDirectory: true)
+        let destination = directory.appendingPathComponent(folder, isDirectory: true)
+        let staging = directory.appendingPathComponent(".staging-\(UUID().uuidString)", isDirectory: true)
         do {
-            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-            try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+            defer { try? fm.removeItem(at: staging) }
+            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
             try fm.copyItem(
                 at: source.appendingPathComponent("package.json"),
-                to: destination.appendingPathComponent("package.json"))
+                to: staging.appendingPathComponent("package.json"))
             for command in built {
                 let file = "\(command.name).js"
                 try fm.copyItem(
                     at: source.appendingPathComponent(file),
-                    to: destination.appendingPathComponent(file))
+                    to: staging.appendingPathComponent(file))
             }
             let assets = source.appendingPathComponent("assets")
             if fm.fileExists(atPath: assets.path) {
-                try fm.copyItem(at: assets, to: destination.appendingPathComponent("assets"))
+                try fm.copyItem(at: assets, to: staging.appendingPathComponent("assets"))
             }
             let nodeModules = source.appendingPathComponent("node_modules")
             if fm.fileExists(atPath: nodeModules.path) {
                 try fm.copyItem(
-                    at: nodeModules, to: destination.appendingPathComponent("node_modules"))
+                    at: nodeModules, to: staging.appendingPathComponent("node_modules"))
             }
-            try restoreExecutablePermissions(in: destination)
+            try restoreExecutablePermissions(in: staging)
+            if fm.fileExists(atPath: destination.path) { try discard(destination) }
+            try fm.moveItem(at: staging, to: destination)
         } catch {
             throw InstallError.copyFailed(error.localizedDescription)
         }
@@ -248,6 +266,14 @@ enum ExtensionCatalog {
         // Re-read from the install location so the returned value points at the copy.
         let installedManifest = try ExtensionManifest.load(directory: destination)
         return InstalledExtension(manifest: installedManifest, directory: destination)
+    }
+
+    /// One visible path segment, so no manifest can name `..`, a hidden folder or a nested path.
+    static func folderName(for name: String) -> String? {
+        let folder = name.replacingOccurrences(of: "/", with: "-")
+        guard !folder.isEmpty, !folder.hasPrefix("."), !folder.contains("\u{0}"), !folder.contains(":")
+        else { return nil }
+        return folder
     }
 
     /// Both paths it owns: nothing else collects the scratch dir, and the dialog promises it goes.

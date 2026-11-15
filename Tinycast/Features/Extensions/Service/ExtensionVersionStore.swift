@@ -6,6 +6,8 @@ final class ExtensionVersionStore {
     private struct Entry: Codable, Equatable {
         /// Nil until a check adopts the store's, which is where an import starts.
         var commitSHA: String?
+        /// What an update replaced, so the change between the two can be looked up.
+        var previousCommitSHA: String?
     }
 
     private let fileURL: URL
@@ -21,8 +23,14 @@ final class ExtensionVersionStore {
     var tracked: Set<String> { Set(entries.keys) }
 
     func record(_ commitSHA: String?, for name: String) {
-        update { $0[name] = Entry(commitSHA: commitSHA) }
+        update { entries in
+            let previous = entries[name]
+            let replaced = previous?.commitSHA == commitSHA ? previous?.previousCommitSHA : previous?.commitSHA
+            entries[name] = Entry(commitSHA: commitSHA, previousCommitSHA: replaced ?? previous?.previousCommitSHA)
+        }
     }
+
+    func previousCommitSHA(for name: String) -> String? { entries[name]?.previousCommitSHA }
 
     func forget(_ name: String) {
         update { $0[name] = nil }

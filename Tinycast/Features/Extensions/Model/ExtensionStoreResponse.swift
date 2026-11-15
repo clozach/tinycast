@@ -14,6 +14,14 @@ enum ExtensionStoreResponse {
         return components?.url
     }
 
+    private static let downloadDomains = ["raycast.com", "raycast-releases.com"]
+
+    /// Only Raycast's own hosts, over HTTPS: the zip runs as the user once installed.
+    static func isTrustedDownload(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
+        return downloadDomains.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
     static func lookupURL(handle: String, name: String) -> URL? {
         guard !handle.isEmpty, !name.isEmpty else { return nil }
         return URL(string: "https://www.raycast.com/api/v1/extensions")?
@@ -71,7 +79,7 @@ enum ExtensionStoreResponse {
     private static func listing(from entry: StoreEntry) -> ExtensionListing? {
         // A de-listed extension is still returned by search; it can't be downloaded any more.
         guard entry.status == nil || entry.status == "active" else { return nil }
-        guard let raw = entry.downloadURL, let url = URL(string: raw) else { return nil }
+        guard let raw = entry.downloadURL, let url = URL(string: raw), isTrustedDownload(url) else { return nil }
         return ExtensionListing(
             id: entry.id,
             name: entry.name,
