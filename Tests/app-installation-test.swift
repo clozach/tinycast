@@ -170,6 +170,20 @@ struct AppInstallationTest {
         check("taught title remains separate from exact trigger", unified("gal").entries.first.map {
             if case .entry(let entry) = $0 { entry.id == taught.entryID && entry.name == "Service Gallery" } else { false }
         } == true)
+        aliases.setAlias(" Applications ", for: taught.entryID)
+        aliases.setAlias("Ａpplicátions", for: id)
+        check("both folded aliases show a conflict", aliases.isShared(id) && aliases.isShared(taught.entryID))
+        let shared = results("applications")
+        check("category search keeps exact aliases first without repeating them",
+            shared.matchCount == 5 && shared.entries.prefix(5).last?.id == taught.entryID
+                && shared.entries.filter { $0.id == taught.entryID }.count == 1)
+        check("shared badges survive reload", AliasStore(defaults: defaults).isShared(id))
+        aliases.removeKeys([taught.entryID])
+        check("removing one clears both badges", !aliases.isShared(id) && !aliases.isShared(taught.entryID))
+        aliases.replace([id: "ide", taught.entryID: "IDE"])
+        check("import recomputes shared triggers", aliases.isShared(id))
+        aliases.setAlias("gal", for: taught.entryID)
+        check("renaming restores normal badges", !aliases.isShared(id) && !aliases.isShared(taught.entryID))
         visibility.setItemVisible(false, forKey: id)
         check(
             "visibility remains app-wide", results("Android Studio").entries.allSatisfy { $0.bundleID != id })

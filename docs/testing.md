@@ -142,7 +142,8 @@ If a change touches anything in the right column, the harness on the left is man
 | `send-to-test` | Target discovery, frozen rich clipboard payloads, file/image handling, exact-app delivery, focus changes and cancellation; what a held shortcut picks up, and ClipEdge magnet announcements |
 | `send-to-panel-test` | Native search selection, undo/redo, navigation and IME composition before delivery |
 | `dialog-panel-test` | Post-key initial field focus, multiline Target versus Trigger Return, Command-Return, IME and edit Undo/Redo |
-| `teach-test` | Literal target persistence, stable IDs, duplicate triggers, safe Open classification, private atomic writes and failure preservation |
+| `app-installation-test` | App copies, shared aliases, category results and badge updates across edits, imports and reloads |
+| `teach-test` | Literal target persistence, stable IDs, safe Open classification, private atomic writes and failure preservation |
 | `page-title-test` | Bounded inert HTML title parsing, HTTP redirects/MIME/byte limits, and manual-edit/Save/Undo races |
 | `send-to-focus-test` | Deferred chooser dismissal, returning to its source, and stale notification cancellation |
 | `emoji-root-search-test` | Shared app/emoji ranking, KM learning in both directions, aliases, synonyms, colon names, localized keywords, full candidate pool, reset and persistence |

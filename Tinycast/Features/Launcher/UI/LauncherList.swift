@@ -342,7 +342,7 @@ private struct AppRow: View {
             if let alias = aliases.alias(for: app.preferenceKey) {
                 Text(alias)
                     .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(aliases.isShared(app.preferenceKey) ? Theme.Colors.sharedTrigger : Color.secondary)
                     .lineLimit(1)
                     .padding(.horizontal, metrics.spacing.sm)
                     .padding(.vertical, metrics.spacing.xxs)

@@ -5,13 +5,6 @@ enum TeachPolicy {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static func conflict(_ trigger: String, aliases: [String: String], excluding key: String?) -> String? {
-        let normalized = FuzzyMatch.normalized(Self.trigger(trigger))
-        return aliases.keys.sorted().first {
-            $0 != key && FuzzyMatch.normalized(Self.trigger(aliases[$0] ?? "")) == normalized
-        }
-    }
-
     static func openDestination(_ text: String) -> QuicklinkDestination? {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.contains(where: \.isNewline), let destination = QuicklinkDestination.detect(value)

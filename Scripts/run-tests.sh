@@ -165,7 +165,7 @@ run app-installation-test  Tinycast/Features/Launcher/Service/LauncherSearchResu
                            Tinycast/Platform/Signposts.swift Tinycast/Platform/NotificationToken.swift
 run launcher-file-test     $L/LauncherFileFormat.swift \
                            Tinycast/Features/Settings/Model/SettingsFileJSON.swift
-run launcher-settings-file-test \
+run launcher-settings-file-test $L/SearchRelevance.swift \
                            Tests/scratch-defaults.swift \
                            $L/LauncherFileFormat.swift $L/CommandID.swift $L/CommandCatalog.swift \
                            Tinycast/Features/Launcher/Service/LauncherSettingsFile.swift \

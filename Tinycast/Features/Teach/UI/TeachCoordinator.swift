@@ -52,7 +52,7 @@ final class TeachCoordinator {
             source = .payload(nil)
         }
         let clipboard = NSPasteboard.general.string(forType: .string) ?? ""
-        let session = TeachSession(source: source, clipboard: clipboard, aliases: core.aliases, appIndex: core.appIndex)
+        let session = TeachSession(source: source, clipboard: clipboard, aliases: core.aliases)
         refreshApplications(session)
         if session.isPayload { session.titleLoader.refresh(target: session.target) }
         task = Task { [weak self, weak parent] in

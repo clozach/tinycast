@@ -8,7 +8,7 @@ paste. It is a fork feature. It does not expand text while typing in other apps.
 - The shortcut names the selected ordinary launcher item, or creates a clipboard/manual target.
 - Literal targets never pass through a template engine or a shell.
 - Save is explicit; typing the trigger in another app does not expand it.
-- A duplicate trigger is visible and blocked. Every Teach save/delete carries its inverse.
+- Several items can share a trigger. Every Teach save/delete carries its inverse.
 - The dialog focuses Trigger after AppKit makes its panel key, preserving native text editing.
 
 ## Use it
@@ -45,10 +45,12 @@ Typing in Title takes ownership, including typing and then clearing it. A change
 old lookup. Cancellation stops it; failed lookup keeps the trigger as the result name and shows the
 destination beneath it. No clipboard monitoring or background scan of the library is involved.
 
-Triggers are trimmed and compared using the launcher's case/width/diacritic fold. Teach refuses a
-trigger owned by another item and names that item. Changing an existing alias explicitly says what
-will be replaced; Undo restores it. Legacy Settings alias fields and imported aliases retain their
-existing duplicate semantics.
+Triggers are trimmed and compared using the launcher's case/width/diacritic fold. Teach the
+same trigger to multiple items to make a short list. Type the full trigger to bring all visible
+matches to the top alphabetically. Each shared badge uses muted red text in both appearances.
+Use the arrow keys to choose a result and Return to run it. Change or clear a trigger to separate
+the items again. The last remaining badge returns to its ordinary color. Settings and imported
+aliases participate in the same comparison.
 
 ## Boundaries
 
@@ -76,11 +78,11 @@ and manual title ownership, independently of the dialog coordinator.
 
 `TeachChanges` pairs each save/delete with its inverse. Deletion removes alias, favorite, visibility
 and ranking references; Undo restores those records for that entry without replacing unrelated
-records. Undo refuses to reclaim an alias another item has taken since.
+records. Undo restores the previous alias even when another item shares it.
 
 ## Verification
 
-`teach-test` exercises target classification, collision normalization, exact literal round-tripping,
+`teach-test` exercises target classification, exact literal round-tripping,
 stable IDs, browser persistence, private file mode, rejected imports, corrupt files and failed
 commits. `dialog-panel-test` covers Target newlines, Trigger submit, Command-Return, IME composition
 and editing Undo/Redo. `fuzz-test` checks `DARK` beats an exact-title rival despite the action's
@@ -90,5 +92,5 @@ drafts, immediate Save and Undo races, plus real local HTTP redirects, MIME and 
 
 Native checks: confirm initial Trigger focus; teach a selected item and cancel back to its exact
 query/selection; create a clipboard URL and choose Default/a named browser; paste literal multiline
-text into a focused editor; verify duplicate feedback; save/delete/Undo; relaunch and reuse a saved
+text into a focused editor; teach two items `wa`, verify alphabetical order and muted red badges, rename one and check the other returns to gray; save/delete/Undo; relaunch and reuse a saved
 target. Verify the chosen global shortcut after checking system and app conflicts.

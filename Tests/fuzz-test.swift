@@ -234,6 +234,19 @@ struct FuzzTest {
         check(
             "an alias prefix beats a stronger alignment",
             first("sp", [Item(name: "Spotify"), Item(name: "Arc", alias: "spaces")]) == "Arc")
+        check(
+            "shared triggers lead alphabetically ahead of exact titles and learned matches",
+            rank("wa", [
+                Item(name: "WA", frecency: 500, terms: ["wa"]),
+                Item(name: "Wand", alias: "wa", boosted: ["wa"]),
+                Item(name: "Archive", alias: "ＷÁ"),
+                Item(name: "Notes", alias: "Wa")
+            ]) == ["Archive", "Notes", "Wand", "WA"])
+        let limited = LauncherOrder.ranked(
+            [Item(name: "Wand", alias: "wa"), Item(name: "Archive", alias: "wa"), Item(name: "Water")],
+            query: LauncherOrder.Query("wa"), sensitivity: .high, limit: 1,
+            profile: \.profile, signals: \.signals)
+        check("a limit never splits a shared trigger", limited.map(\.name) == ["Archive", "Wand"])
         let appearance = Item(name: "Toggle System Appearance", alias: "toggle light / dark")
         check(
             "an intentional exact alias wins without sharing the target's letters",

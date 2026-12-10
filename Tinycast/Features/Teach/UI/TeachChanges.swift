@@ -20,7 +20,6 @@ enum TeachChanges {
             core.aliases.setAlias(alias, for: entry.preferenceKey)
             undo = { [weak core] in
                 guard let core else { return }
-                try checkAlias(previous, key: entry.preferenceKey, core: core)
                 core.aliases.setAlias(previous, for: entry.preferenceKey)
             }
         case .payload(let previous):
@@ -33,7 +32,6 @@ enum TeachChanges {
             session.titleLoader.completeAfterSave(target, store: core.taughtTargets)
             undo = { [weak core] in
                 guard let core else { return }
-                try checkAlias(session.originalAlias, key: target.entryID, core: core)
                 if let previous {
                     try core.taughtTargets.save(previous)
                     core.aliases.setAlias(session.originalAlias, for: target.entryID)
@@ -56,7 +54,6 @@ enum TeachChanges {
         removeReferences([key], core: core)
         return Change(message: "Deleted “\(target.displayTitle)”") { [weak core] in
             guard let core else { return }
-            try checkAlias(alias, key: key, core: core)
             try core.taughtTargets.save(target)
             core.aliases.setAlias(alias, for: key)
             if let favoriteIndex, !core.favorites.keys.contains(key) {
@@ -82,20 +79,5 @@ enum TeachChanges {
         core.favorites.remove(keys: keys)
         core.visibility.removeItemKeys(keys)
         for key in keys { core.launcherRanking.reset(itemKey: key) }
-    }
-
-    private static func checkAlias(_ alias: String, key: String, core: AppCore) throws {
-        guard !alias.isEmpty else { return }
-        if TeachPolicy.conflict(alias, aliases: core.aliases.aliases, excluding: key) != nil {
-            throw UndoFailure.triggerTaken
-        }
-    }
-
-    private enum UndoFailure: LocalizedError {
-        case triggerTaken
-
-        var errorDescription: String? {
-            "That trigger now belongs to another item. Change its alias first, then try Undo again."
-        }
     }
 }

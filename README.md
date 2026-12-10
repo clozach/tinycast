@@ -42,6 +42,8 @@ Tinycast is **free, and it stays that way**. If you enjoy it, consider buying a 
 
 - **App launcher** — fuzzy-search and launch anything, pin favorites, see what's running, quit an app
   or every app at once.
+- **[Teach Tinycast](docs/features/teach.md)** — select a result and use ⌘K → Teach This Item.
+  Give several items the same trigger to list them first alphabetically, with muted red trigger text.
 - **Global hotkey** — one shortcut summons the palette from anywhere.
 - **Send to** — send a result, a passage or a file to another app; hold the launcher shortcut to
   pick up what is selected in any app and send it (LaunchBar's Instant Send).

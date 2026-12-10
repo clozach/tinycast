@@ -17,15 +17,6 @@ struct TeachTests {
 
     private static func policy() {
         check(TeachPolicy.trigger(" \tDARK\n") == "DARK", "trigger edges are trimmed")
-        check(
-            TeachPolicy.conflict(" Dark ", aliases: ["appearance": "ＤＡＲＫ"], excluding: nil) == "appearance",
-            "case and width collide independently of the entry title")
-        check(
-            TeachPolicy.conflict("dark", aliases: ["appearance": "DARK"], excluding: "appearance") == nil,
-            "editing one's own alias is allowed")
-        check(
-            TeachPolicy.conflict("dark", aliases: ["appearance": "light"], excluding: nil) == nil,
-            "a distinct trigger stays available")
         for target in ["https://example.com/a?q={literal}", "example.com", "~/Documents", "mailto:hi@example.com"] {
             check(TeachPolicy.openDestination(target) != nil, "recognized open destination")
         }

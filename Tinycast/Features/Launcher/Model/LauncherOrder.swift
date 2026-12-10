@@ -66,11 +66,11 @@ enum LauncherOrder {
             return (item, Candidate(facts: facts, signals: signals, position: position))
         }
         let length = query.latin.units.count
-        return
-            scored
-            .sorted { orders($0.1, before: $1.1, length: length) }
-            .prefix(limit)
-            .map(\.0)
+        let sorted = scored.sorted { orders($0.1, before: $1.1, length: length) }
+        // Keep a shared trigger together even at the ordinary result limit.
+        var end = min(limit, sorted.count)
+        while end > 0, end < sorted.count, sorted[end].1.facts?.alias == .exact { end += 1 }
+        return sorted.prefix(end).map(\.0)
     }
 
     /// The empty list: most frecent first, then aliased entries, then by kind and name.
@@ -220,7 +220,8 @@ enum LauncherOrder {
     /// Negative puts `a` first; the first rule that separates the two decides.
     private static func compare(_ a: Candidate, _ b: Candidate, length: Int) -> Int {
         guard let x = a.facts, let y = b.facts else { return tiebreak(a, b) }
-        if x.alias != y.alias, x.alias == .exact || y.alias == .exact {
+        if x.alias == .exact || y.alias == .exact {
+            if x.alias == y.alias { return collate(a, b) }
             return x.alias == .exact ? -1 : 1
         }
         if x.isBoosted != y.isBoosted {

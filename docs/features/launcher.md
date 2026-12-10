@@ -183,7 +183,8 @@ the Zed app: rule 3 only protects an exact title past three characters.
   shadowed by the Tinycast command named after it: Calculator over Calculator History.
 - **One boosted command.** Only AI Chat carries boosted terms (`CommandID.boostedTerms`); boosting Show
   Notes would shadow Apple's Notes.
-- **Two entries with the same alias** fall through to the next rule.
+- **Exact matches for a shared alias** sort by display name, preserving index order for equal names.
+  The ordinary result limit never cuts this group in two.
 
 `settings` is the case these were measured against. Apple declares `Settings` in System Settings'
 `CFBundleAlternateNames`, so it is an exact alternate title and wins rule 3; the command is named
@@ -279,7 +280,8 @@ A query that *equals* a category's name lists that whole category under its sect
 order the section shows when the field is empty. The section title and singular label,
 `Snippets`/`Snippet` or `Window Management`/`Window Command`, come straight from `KindDescriptor`.
 An entry whose display name equals the query joins the listing: `System Settings` still shows the
-installed application above its panes.
+installed application above its panes. Exact aliases lead under Results, including matches outside
+the category. Each appears only once.
 
 At three characters or more, a prefix at the start of either name or one of its words also includes
 the category. `win` and `window` include Window Management and Window Layouts; `window man` and
@@ -432,8 +434,8 @@ result will answer to is visible without opening anything.
 
 This fork also offers [Teach Tinycast](teach.md): ⌘K → Teach This Item or an assigned global shortcut
 opens a focused Trigger field for the selected ordinary launcher result. Outside that context the
-shortcut saves clipboard/manual text as an Open or Paste target. Teach rejects duplicate triggers
-and offers Undo. Existing Settings fields keep their behavior. Visibility still works in one
+shortcut saves clipboard/manual text as an Open or Paste target. Teach allows shared triggers and offers Undo. Every item sharing a trigger shows
+its badge text in muted red. Existing Settings fields keep their behavior. Visibility still works in one
 direction from the menu: ⌘K can hide a row, while putting it back uses the pane's checkbox. Every pane built
 on `LauncherItemsSection` puts an `AliasField` on each row, dressed like the `ShortcutRecorder`
 beside it; edits store as typed and trim when the field loses focus, and a blank means none. That

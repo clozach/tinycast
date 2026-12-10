@@ -390,6 +390,9 @@ enum Theme {
         static let panelScrim = adaptive(dark: .srgbInk(0, alpha: 0.40), light: .srgbInk(1, alpha: 0.55))
         static let dialogDimming = adaptive(
             dark: .srgbInk(0, alpha: 0.34), light: .srgbInk(0, alpha: 0.34))
+        static let sharedTrigger = adaptive(
+            dark: NSColor(srgbRed: 0.96, green: 0.62, blue: 0.62, alpha: 1),
+            light: NSColor(srgbRed: 0.58, green: 0.21, blue: 0.23, alpha: 1))
         /// Find's marks, the Mac's own yellow: every match faint, the current one solid.
         static let findMatch = adaptive(
             dark: NSColor.systemYellow.withAlphaComponent(0.32),

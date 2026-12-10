@@ -760,7 +760,7 @@ final class AppIndex {
         return matchMemo.value(for: matchKey(q, limit: limit)) {
             let category = LauncherOrder.CategoryQuery(q)
             if let kind = AppEntry.Kind.named(by: category) {
-                return Results(entries: categoryListing(kind, query: category.name))
+                return categoryListing(kind, query: category.name, typed: FuzzyMatch.normalized(q))
             }
             let ranked = rank(q, limit: limit)
             let listed = categoryRemainder(AppEntry.Kind.matching(by: category), excluding: ranked)
@@ -768,12 +768,19 @@ final class AppIndex {
         }
     }
 
-    /// Slice order is section order, so filtering keeps sections and selection aligned.
-    private func categoryListing(_ kind: AppEntry.Kind, query: String) -> [AppEntry] {
-        let listed = searchEntries.filter {
-            $0.kind == kind || FuzzyMatch.normalized($0.name) == query
+    /// Exact triggers have their own Results section ahead of the category.
+    private func categoryListing(_ kind: AppEntry.Kind, query: String, typed: String) -> Results {
+        var exact: [AppEntry] = []
+        var listed: [AppEntry] = []
+        for entry in searchEntries {
+            if aliases.searchAlias(for: entry.preferenceKey).map(FuzzyMatch.normalized) == typed {
+                exact.append(entry)
+            } else if entry.kind == kind || FuzzyMatch.normalized(entry.name) == query {
+                listed.append(entry)
+            }
         }
-        return byUsage(listed, usage: ranking.snapshot())
+        exact.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return Results(entries: exact + byUsage(listed, usage: ranking.snapshot()), matchCount: exact.count)
     }
 
     private func categoryRemainder(
@@ -920,7 +927,7 @@ final class AppIndex {
         for entry: AppEntry, usage: LauncherRankingStore.Snapshot
     ) -> LauncherOrder.Signals {
         LauncherOrder.Signals(
-            alias: aliases.alias(for: entry.preferenceKey).map { SearchText($0, transliterated: false) },
+            alias: aliases.searchAlias(for: entry.preferenceKey).map { SearchText($0, transliterated: false) },
             usage: usage.usage(for: entry.preferenceKey),
             priority: entry.kind.descriptor.rankPriority, title: entry.name,
             boostedTerms: CommandCatalog.command(for: entry)?.boostedTerms ?? [])
