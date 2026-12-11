@@ -228,6 +228,12 @@ and [Background Refresh](https://developers.raycast.com/information/lifecycle/ba
 
 ## Rendering
 
+A text `Grid.Item` can opt into native typographic bounds with the Tinycast-specific
+Boolean prop `showsGlyphSelectionBox`. Pass its glyph string as `content` or as
+`content.value`. Both Boolean values use the same centered Core Text line. With
+`true`, a one-device-pixel dashed outline follows its advance, ascent and descent.
+A missing font glyph has no outline. Omit the prop to use normal Raycast grid artwork.
+
 `ExtensionScreen` is the single source of truth for row order, so the flat `selection` index the rest of
 the palette relies on maps 1:1 onto visible rows — the same invariant the launcher, clipboard and emoji
 screens hold (see [palette.md](palette.md)).
