@@ -452,6 +452,7 @@ run icon-cache-test        Tinycast/Platform/Appearance.swift \
 run entry-icon-test        Tinycast/Platform/Appearance.swift \
                            Tinycast/Platform/Images/IconCache.swift \
                            Tinycast/Platform/Images/FileIconStamp.swift
+run ext-grid-glyph-test    Tinycast/Features/Extensions/UI/ExtensionGridGlyph.swift
 run ext-icon-test          Tinycast/Platform/Appearance.swift \
                            Tinycast/Platform/AppDisplayName.swift \
                            Tinycast/Platform/Images/IconCache.swift \

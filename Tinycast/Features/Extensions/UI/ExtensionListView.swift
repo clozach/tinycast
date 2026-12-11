@@ -408,11 +408,17 @@ private struct ExtensionGridCell: View {
     /// `content` is an `ImageLike` or `{value, tooltip}` wrapping one — both `resolve`'s job.
     @ViewBuilder
     private var tileContent: some View {
-        let resolved = ExtensionImage.resolve(content, assetsPath: assetsPath, isDark: isDark)
-        if resolved == nil, let swatch {
-            Rectangle().fill(swatch)
+        if case .bool(let outlined) = node.props["showsGlyphSelectionBox"],
+            case .string(let text) = content?.objectValue?["value"] ?? content
+        {
+            ExtensionGridGlyph(text: text, outlined: outlined)
         } else {
-            ExtensionGridContentView(resolved: resolved, fills: layout.fills, size: contentSize)
+            let resolved = ExtensionImage.resolve(content, assetsPath: assetsPath, isDark: isDark)
+            if resolved == nil, let swatch {
+                Rectangle().fill(swatch)
+            } else {
+                ExtensionGridContentView(resolved: resolved, fills: layout.fills, size: contentSize)
+            }
         }
     }
 }
