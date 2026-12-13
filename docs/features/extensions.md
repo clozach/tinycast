@@ -233,6 +233,10 @@ Boolean prop `showsGlyphSelectionBox`. Pass its glyph string as `content` or as
 `content.value`. Both Boolean values use the same centered Core Text line. With
 `true`, a one-device-pixel dashed outline follows its advance, ascent and descent.
 A missing font glyph has no outline. Omit the prop to use normal Raycast grid artwork.
+Add `glyphFont`, a font file's path inside the extension's `assets`, to set that tile in
+the named font instead of the system font. The file is read for the tile only: it is not
+registered, so other text keeps its fonts. A path outside `assets`, or a file that is not
+a font, falls back to the system font.
 
 `ExtensionScreen` is the single source of truth for row order, so the flat `selection` index the rest of
 the palette relies on maps 1:1 onto visible rows — the same invariant the launcher, clipboard and emoji

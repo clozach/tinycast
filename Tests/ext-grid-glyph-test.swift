@@ -19,7 +19,19 @@ struct GridGlyphChecks {
             let missing = GridGlyphLine.fitting("\u{10FFFF}", in: size)
             precondition(pixels(missing, scale: scale, outlined: false) == pixels(missing, scale: scale, outlined: true))
         }
+        checkNamedFont()
         print("Measured dash widths, fitted multi-glyph line and dotted-circle / symbol / emoji boxes at 1× and 2×")
+    }
+
+    /// A font read from a file draws its own shapes; an unreadable one leaves the system font in place.
+    static func checkNamedFont() {
+        let file = URL(fileURLWithPath: "/System/Library/Fonts/Supplemental/Zapfino.ttf")
+        let system = GridGlyphLine.fitting("Q", in: size)
+        let named = GridGlyphLine.fitting("Q", fontFile: file, in: size)
+        precondition(pixels(named, scale: 2, outlined: false) != pixels(system, scale: 2, outlined: false))
+        precondition(named.width <= size.width + 1 && named.height <= size.height + 1)
+        let absent = GridGlyphLine.fitting("Q", fontFile: URL(fileURLWithPath: "/nowhere.ttf"), in: size)
+        precondition(pixels(absent, scale: 2, outlined: false) == pixels(system, scale: 2, outlined: false))
     }
 
     /// Compare on/off pixels against the typographic rectangle; interior glyph pixels stay identical.
