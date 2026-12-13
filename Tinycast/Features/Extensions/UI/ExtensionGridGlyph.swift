@@ -23,8 +23,9 @@ struct ExtensionGridGlyph: View {
 }
 
 /// Reads a font from an extension's assets without registering it with the app or the system.
+@MainActor
 enum GridGlyphFont {
-    private static let descriptors = NSCache<NSURL, CTFontDescriptor>()
+    private static var descriptors: [URL: CTFontDescriptor] = [:]
 
     static func font(_ file: URL?, size: CGFloat) -> NSFont {
         guard let file, let descriptor = descriptor(file) else { return .systemFont(ofSize: size) }
@@ -32,15 +33,16 @@ enum GridGlyphFont {
     }
 
     private static func descriptor(_ file: URL) -> CTFontDescriptor? {
-        if let known = descriptors.object(forKey: file as NSURL) { return known }
+        if let known = descriptors[file] { return known }
         guard
             let found = (CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor])?.first
         else { return nil }
-        descriptors.setObject(found, forKey: file as NSURL)
+        descriptors[file] = found
         return found
     }
 }
 
+@MainActor
 struct GridGlyphLine {
     let line: CTLine
     let width: CGFloat

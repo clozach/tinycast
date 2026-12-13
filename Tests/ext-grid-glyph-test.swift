@@ -2,6 +2,7 @@ import AppKit
 import CoreText
 
 @main
+@MainActor
 struct GridGlyphChecks {
     static let size = CGSize(width: 64, height: 64)
 
