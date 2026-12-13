@@ -405,13 +405,21 @@ private struct ExtensionGridCell: View {
         layout.inset == .zero ? ExtensionGridLayout.tileRadius : metrics.radius.thumbnail
     }
 
+    /// Names a font inside the extension's own assets; a path that leaves them is ignored.
+    private var glyphFontFile: URL? {
+        guard case .string(let name) = node.props["glyphFont"], let assetsPath else { return nil }
+        let assets = URL(fileURLWithPath: assetsPath, isDirectory: true).standardizedFileURL
+        let file = assets.appendingPathComponent(name).standardizedFileURL
+        return file.path.hasPrefix(assets.path + "/") ? file : nil
+    }
+
     /// `content` is an `ImageLike` or `{value, tooltip}` wrapping one — both `resolve`'s job.
     @ViewBuilder
     private var tileContent: some View {
         if case .bool(let outlined) = node.props["showsGlyphSelectionBox"],
             case .string(let text) = content?.objectValue?["value"] ?? content
         {
-            ExtensionGridGlyph(text: text, outlined: outlined)
+            ExtensionGridGlyph(text: text, outlined: outlined, fontFile: glyphFontFile)
         } else {
             let resolved = ExtensionImage.resolve(content, assetsPath: assetsPath, isDark: isDark)
             if resolved == nil, let swatch {

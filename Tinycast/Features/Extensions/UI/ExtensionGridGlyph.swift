@@ -8,16 +8,36 @@ struct ExtensionGridGlyph: View {
     @Environment(\.self) private var environment
     let text: String
     let outlined: Bool
+    var fontFile: URL?
 
     var body: some View {
         Canvas { graphics, size in
-            let layout = GridGlyphLine.fitting(text, in: size)
+            let layout = GridGlyphLine.fitting(text, fontFile: fontFile, in: size)
             let ink = Color.primary.resolve(in: environment).cgColor
             graphics.withCGContext { context in
                 layout.draw(in: context, size: size, scale: displayScale, ink: ink, outlined: outlined)
             }
         }
         .accessibilityLabel(Text(verbatim: text))
+    }
+}
+
+/// Reads a font from an extension's assets without registering it with the app or the system.
+enum GridGlyphFont {
+    private static let descriptors = NSCache<NSURL, CTFontDescriptor>()
+
+    static func font(_ file: URL?, size: CGFloat) -> NSFont {
+        guard let file, let descriptor = descriptor(file) else { return .systemFont(ofSize: size) }
+        return CTFontCreateWithFontDescriptor(descriptor, size, nil) as NSFont
+    }
+
+    private static func descriptor(_ file: URL) -> CTFontDescriptor? {
+        if let known = descriptors.object(forKey: file as NSURL) { return known }
+        guard
+            let found = (CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor])?.first
+        else { return nil }
+        descriptors.setObject(found, forKey: file as NSURL)
+        return found
     }
 }
 
@@ -28,9 +48,9 @@ struct GridGlyphLine {
     let descent: CGFloat
     var height: CGFloat { ascent + descent }
 
-    private init(_ text: String, pointSize: CGFloat) {
+    private init(_ text: String, fontFile: URL?, pointSize: CGFloat) {
         let attributed = NSAttributedString(string: text, attributes: [
-            .font: NSFont.systemFont(ofSize: pointSize),
+            .font: GridGlyphFont.font(fontFile, size: pointSize),
             NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
         ])
         line = CTLineCreateWithAttributedString(attributed)
@@ -40,11 +60,11 @@ struct GridGlyphLine {
         descent = below
     }
 
-    static func fitting(_ text: String, in size: CGSize) -> Self {
+    static func fitting(_ text: String, fontFile: URL? = nil, in size: CGSize) -> Self {
         let nominal = max(1, min(size.width, size.height) * 0.72)
-        let natural = Self(text, pointSize: nominal)
+        let natural = Self(text, fontFile: fontFile, pointSize: nominal)
         let scale = min(size.width / max(1, natural.width), size.height / max(1, natural.height))
-        return scale < 1 ? Self(text, pointSize: max(1, nominal * scale)) : natural
+        return scale < 1 ? Self(text, fontFile: fontFile, pointSize: max(1, nominal * scale)) : natural
     }
 
     private var hasFontCoverage: Bool {
