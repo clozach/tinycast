@@ -832,6 +832,13 @@ Search Recent Projects command down.
 Non-recursive `mkdir` is atomic and returns POSIX error codes. `utimes` updates real timestamps,
 so extension lockfiles can detect stale owners and refresh their heartbeat.
 
+`rename` is `rename(2)`: it replaces the target in one step, so a save that writes a draft and renames
+it over the real file never leaves a moment without one. A missing source, a folder in the way or
+another volume is refused with Node's code (`ENOENT`, `EISDIR`, `ENOTDIR`, `ENOTEMPTY`, `EXDEV`, …) and
+both sides stay as they were. `copyFile` stages its copy beside the target and renames it into place.
+Both `copyFile` and `writeFile` follow a symlink to the file it names, where `rename` replaces the link.
+`ext-fs-replace-test` holds these, with a reader reopening the file throughout.
+
 A bundle that ships its own HTTP client rather than calling `fetch` — node-fetch travels inside
 `@raycast/utils`, and axios has a Node adapter — reaches the network through `http.request`, so the
 shim answers it: one request when the body ends, one response chunk when the bridge replies. The

@@ -1581,6 +1581,25 @@ struct ExtensionTests {
               fs.writeSync(writer, Buffer.from("Y"), 0, 1, null);
               fs.closeSync(writer);
               assert.equal(fs.readFileSync(moved).subarray(0, 3).toString(), "YaX");
+              const saved = file + ".saved", draft = file + ".draft";
+              fs.writeFileSync(saved, "first");
+              const forms = {
+                renameSync: async (from, to) => fs.renameSync(from, to),
+                rename: (from, to) => call("rename", from, to),
+                "promises.rename": (from, to) => fs.promises.rename(from, to),
+                copyFileSync: async (from, to) => fs.copyFileSync(from, to),
+                copyFile: (from, to) => call("copyFile", from, to),
+                "promises.copyFile": (from, to) => fs.promises.copyFile(from, to),
+              };
+              for (const [name, replace] of Object.entries(forms)) {
+                const before = fs.readFileSync(saved, "utf8");
+                assert.equal(await replace(file + ".absent", saved).then(
+                  () => "none", (error) => error.code), "ENOENT", name);
+                assert.equal(fs.readFileSync(saved, "utf8"), before, name);
+                fs.writeFileSync(draft, name);
+                await replace(draft, saved);
+                assert.equal(fs.readFileSync(saved, "utf8"), name);
+              }
               const listing = "\(directory.path)/listing";
               fs.mkdirSync(listing + "/folder", { recursive: true });
               assert.equal(code(() => fs.mkdirSync(listing + "/folder")), "EEXIST");

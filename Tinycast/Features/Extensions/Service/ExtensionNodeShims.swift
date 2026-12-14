@@ -14,6 +14,7 @@ final class ExtensionNodeShims: @unchecked Sendable {
     private static let openFileLimit = 256
     /// Non-blocking, so probing a FIFO for its errno cannot hang the JS queue waiting on a writer.
     private static let probeFlags = O_RDONLY | O_NONBLOCK | O_CLOEXEC
+    private static let linkLimit = 32
 
     func closeFiles() {
         for handle in fileHandles.values { try? handle.close() }
@@ -136,6 +137,10 @@ final class ExtensionNodeShims: @unchecked Sendable {
             guard let value = arguments[safe: index] as? String, !value.isEmpty else {
                 throw ShimError.failed("fs.\(method) needs a path.", "EINVAL")
             }
+            // A C call stops at the null, so it would act on a different, shorter path.
+            guard !value.contains("\0") else {
+                throw ShimError.failed("fs.\(method) needs a path without null bytes.", "EINVAL")
+            }
             return (value as NSString).expandingTildeInPath
         }
 
@@ -173,7 +178,7 @@ final class ExtensionNodeShims: @unchecked Sendable {
                 try handle.write(contentsOf: data)
                 return nil
             }
-            guard fileManager.createFile(atPath: target, contents: data) else {
+            guard fileManager.createFile(atPath: try linkedFile(target), contents: data) else {
                 throw ShimError.failed("EACCES: could not write '\(target)'", "EACCES")
             }
             return nil
@@ -257,15 +262,13 @@ final class ExtensionNodeShims: @unchecked Sendable {
         case "rename":
             let from = try path(0)
             let to = try path(1)
-            if fileManager.fileExists(atPath: to) { try fileManager.removeItem(atPath: to) }
-            try fileManager.moveItem(atPath: from, toPath: to)
+            guard Darwin.rename(from, to) == 0 else { throw pathError("rename", from, to: to) }
             return nil
 
         case "copyFile":
             let from = try path(0)
             let to = try path(1)
-            if fileManager.fileExists(atPath: to) { try fileManager.removeItem(atPath: to) }
-            try fileManager.copyItem(atPath: from, toPath: to)
+            try copyFile(from: from, to: to)
             return nil
 
         case "realpath":
@@ -296,6 +299,48 @@ final class ExtensionNodeShims: @unchecked Sendable {
         default:
             throw ShimError.failed("fs.\(method) is not supported.", "ENOSYS")
         }
+    }
+
+    /// Staged beside the target and renamed over it, so a reader sees the old file or the new one.
+    private func copyFile(from: String, to: String) throws {
+        func fail() -> ShimError { pathError("copyfile", from, to: to) }
+        let source = try linkedFile(from)
+        let target = try linkedFile(to)
+        var original = Darwin.stat()
+        guard fstatat(AT_FDCWD, source, &original, 0) == 0 else { throw fail() }
+        guard original.st_mode & S_IFMT == S_IFREG else {
+            errno = ENOTSUP
+            throw fail()
+        }
+        var existing = Darwin.stat()
+        if fstatat(AT_FDCWD, target, &existing, 0) == 0 {
+            if existing.st_dev == original.st_dev, existing.st_ino == original.st_ino { return }
+            guard access(target, W_OK) == 0 else { throw fail() }
+        }
+        let staged = ((target as NSString).deletingLastPathComponent as NSString)
+            .appendingPathComponent(".\(UUID().uuidString).tmp")
+        // Unlocked, because a lock cloned from the source would refuse the rename.
+        guard Darwin.copyfile(source, staged, nil, copyfile_flags_t(COPYFILE_CLONE)) == 0,
+            chflags(staged, 0) == 0, Darwin.rename(staged, target) == 0
+        else {
+            let error = fail()
+            unlink(staged)
+            throw error
+        }
+    }
+
+    /// Node reads and writes the file a symlink names, even one that does not exist yet.
+    private func linkedFile(_ path: String) throws -> String {
+        var target = path
+        for _ in 0..<Self.linkLimit {
+            guard let next = try? fileManager.destinationOfSymbolicLink(atPath: target) else {
+                return target
+            }
+            let parent = (target as NSString).deletingLastPathComponent as NSString
+            target = next.hasPrefix("/") ? next : parent.appendingPathComponent(next)
+        }
+        errno = ELOOP
+        throw pathError("open", path)
     }
 
     private func fileOperation(method: String, arguments: [Any]) throws -> Any? {
@@ -378,20 +423,24 @@ final class ExtensionNodeShims: @unchecked Sendable {
         return .noEntry(path, syscall)
     }
 
-    private func pathError(_ syscall: String, _ path: String) -> ShimError {
-        switch errno {
-        case ENOENT: .noEntry(path, syscall)
-        case EPERM: .failed("EPERM: operation not permitted, \(syscall) '\(path)'", "EPERM")
-        case EACCES: .failed("EACCES: permission denied, \(syscall) '\(path)'", "EACCES")
-        case ENOTDIR: .failed("ENOTDIR: not a directory, \(syscall) '\(path)'", "ENOTDIR")
-        default: fileError(syscall, path)
-        }
+    private func pathError(_ syscall: String, _ path: String, to other: String? = nil) -> ShimError {
+        let code = errno
+        let name = Self.errorNames[code] ?? "EIO"
+        let reason = Self.errorReasons[code] ?? String(cString: strerror(code)).lowercased()
+        let target = other.map { " -> '\($0)'" } ?? ""
+        return .failed("\(name): \(reason), \(syscall) '\(path)'\(target)", name)
     }
 
     private static let errorNames: [Int32: String] = [
-        EACCES: "EACCES", EBADF: "EBADF", EEXIST: "EEXIST", EISDIR: "EISDIR", EMFILE: "EMFILE",
-        EINVAL: "EINVAL", ENOENT: "ENOENT", ENOSPC: "ENOSPC", ENOTDIR: "ENOTDIR", EPERM: "EPERM",
-        ESRCH: "ESRCH"
+        EACCES: "EACCES", EBADF: "EBADF", EBUSY: "EBUSY", EDQUOT: "EDQUOT", EEXIST: "EEXIST",
+        EINVAL: "EINVAL", EISDIR: "EISDIR", ELOOP: "ELOOP", EMFILE: "EMFILE",
+        ENAMETOOLONG: "ENAMETOOLONG", ENOENT: "ENOENT", ENOSPC: "ENOSPC", ENOTDIR: "ENOTDIR",
+        ENOTEMPTY: "ENOTEMPTY", ENOTSUP: "ENOTSUP", EPERM: "EPERM", EROFS: "EROFS", ESRCH: "ESRCH",
+        EXDEV: "EXDEV"
+    ]
+    /// Where Node's wording differs from the system's.
+    private static let errorReasons: [Int32: String] = [
+        EISDIR: "illegal operation on a directory", EXDEV: "cross-device link not permitted"
     ]
 
     private func stat(path: String, followLinks: Bool) throws -> [String: Any] {

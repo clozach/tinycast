@@ -691,6 +691,18 @@ run ext-cleanup-test       $E/Service/ExtensionCleanup.swift \
                            $E/Model/ExtensionLaunchType.swift \
                            $E/Model/ExtensionRefreshPolicy.swift \
                            $E/Model/ExtensionRefreshState.swift
+run ext-fs-replace-test    -parse-as-library $E/Service/ExtensionNodeShims.swift \
+                           $E/Service/ExtensionRuntime.swift \
+                           $E/Service/ExtensionFetcher.swift \
+                           $E/Model/ExtensionBootConfig.swift \
+                           $E/Model/ExtensionLaunchType.swift \
+                           $E/Model/ExtensionManifest.swift \
+                           $E/Model/ExtensionRefreshPolicy.swift \
+                           $E/Model/ExtensionRefreshState.swift \
+                           $E/Model/RenderNode.swift \
+                           Tinycast/Platform/AppDisplayName.swift \
+                           Tinycast/Platform/ProcessExit.swift \
+                           Tinycast/Platform/Compression/Zlib.swift
 run ext-refresh-test       $E/Model/ExtensionManifest.swift \
                            Tinycast/Platform/AppDisplayName.swift \
                            $E/Model/ExtensionLaunchType.swift \
