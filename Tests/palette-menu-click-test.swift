@@ -8,7 +8,6 @@ final class PaletteState {
     var isComposing = false
     var searchFieldFrame = CGRect.zero
     var mode = PaletteMode.launcher
-    var untouchedCommandShortcut: String?
 
     func notePointerMoved(to: CGPoint) {}
     func disarmHoverHighlight(pointerAt: CGPoint) {}

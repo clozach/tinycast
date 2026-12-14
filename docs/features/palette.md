@@ -619,8 +619,8 @@ whether macOS has claimed the chord, before assuming the handler is wrong.
 
 ## Emacs navigation chords
 
-⌃N/⌃P and ⌃F/⌃B navigate exactly as ↓/↑ and →/← do — on a grid (emoji, or an extension's Grid such as
-Unimagic) all four step the selection, and everywhere else the horizontal pair falls through to the
+⌃N/⌃P and ⌃F/⌃B navigate exactly as ↓/↑ and →/← do — on a grid (emoji, or an extension's Grid)
+all four step the selection, and everywhere else the horizontal pair falls through to the
 caret, which is what a native search field does.
 
 **On a grid the caret still gets every horizontal press the grid cannot use.** `PaletteHorizontalArrow`

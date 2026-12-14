@@ -147,7 +147,6 @@ enum EmojiGridZoom { case actualSize }
 struct PasteTarget: Equatable {}
 struct KeyShortcut { let carbonKeyCode: Int; let modifierFlags: NSEvent.ModifierFlags }
 enum HotKeyAction: Equatable { case togglePalette, extensionCommand(entryID: String) }
-enum ExtensionCoordinator { static let glyphPickerID = "fixture.glyph-picker" }
 struct AppEntry {
     enum Kind { case application, command }
     let kind: Kind

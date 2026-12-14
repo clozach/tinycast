@@ -50,7 +50,6 @@ final class PalettePanel: NSPanel {
             (ASCIIKeyboardLayout.character(for: event) ?? event.charactersIgnoringModifiers)?.lowercased() == "a",
             let editor = fieldEditor
         else { return false }
-        paletteState?.untouchedCommandShortcut = nil
         editor.selectAll(nil)
         return true
     }
@@ -203,11 +202,6 @@ final class PalettePanel: NSPanel {
 
     override func sendEvent(_ event: NSEvent) {
         if selectAllInFocusedEditor(event) { return }
-        switch event.type {
-        case .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel:
-            paletteState?.untouchedCommandShortcut = nil
-        default: break
-        }
         if consumeMenuDismissal(event) { return }
         if event.type == .scrollWheel, paletteState?.mode.isNativeEditor == true {
             onDismissMenu?()

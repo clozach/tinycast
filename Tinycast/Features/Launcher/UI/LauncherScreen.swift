@@ -334,7 +334,7 @@ struct LauncherScreen: PaletteScreen {
                 header: entry.displayName,
                 items: EmojiActionsMenu.deliveryItems(
                     entry: entry, core: core, target: vm.pasteTarget, searchQuery: vm.query,
-                    onKeepOpen: { followEmoji(entry) }) + emojiRankingItems(entry) + glyphSearchItem())
+                    onKeepOpen: { followEmoji(entry) }) + emojiRankingItems(entry))
         case nil:
             return nil
         }
@@ -361,19 +361,6 @@ struct LauncherScreen: PaletteScreen {
     func showChildren(at selection: Int, includingHidden: Bool) -> Bool {
         guard let app = entry(at: selection) else { return false }
         return core.windowSwitchCoordinator.showWindows(of: app, includingHidden: includingHidden)
-    }
-
-    /// Offered only while the glyph picker is installed; its hotkey, if bound, opens it the same way.
-    private func glyphSearchItem() -> [PopoverMenuItem] {
-        guard let entry = core.extensionCoordinator.glyphSearchEntry else { return [] }
-        let query = vm.query
-        let chord = entry.hotKeyAction.flatMap { core.hotKeys.binding(for: $0)?.keycaps.joined() }
-        return [
-            PopoverMenuItem(
-                title: String(localized: "Search in Unimagic"), systemImage: "character.magnify", startsSection: true,
-                shortcut: chord
-            ) { core.extensionCoordinator.searchGlyphs(query) }
-        ]
     }
 
     /// ⌥↵ — as in the emoji picker, a run of emoji goes over without re-summoning the palette.

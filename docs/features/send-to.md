@@ -81,7 +81,6 @@ Concealed extension Copy actions do not expose their content to this feature. Cl
 preserves rich representations and multiple files, even if another app changes the clipboard while
 the chooser is open.
 
-For example, Unimagic's custom learning-and-paste callbacks are opaque, so its grid uses Clipboard;
 Tinycast's built-in emoji results supply their selected glyph directly.
 
 ## Ownership

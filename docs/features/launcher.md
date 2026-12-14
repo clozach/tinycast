@@ -414,9 +414,7 @@ one-character query keeps the existing app-only behavior. **Show Emoji in Search
 (Settings › Emoji & Symbols › Search, `emojiInSearchResults`, on by default) turns the integration
 off; settings backups and `settings.json` carry it.
 
-**Fork only:** while Al's Unimagic extension is installed, an emoji row's ⌘K also offers *Search in
-Unimagic*, opening it with the current query and displaying its configured hotkey. Emoji remain
-typed rows with their own delivery behavior; they do not acquire application-only actions,
+Emoji remain typed rows with their own delivery behavior; they do not acquire application-only actions,
 favorites or visibility settings.
 
 ### User aliases

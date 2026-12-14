@@ -630,13 +630,7 @@ That command action uses a fresh invocation. After a chord opens the hidden pale
 trigger with the modifiers continuously held enters the [application switcher](app-switcher.md) first.
 Release the modifiers between invocations to retain the command's normal second-invocation action.
 
-UniMagic reserves its own repeat, including a second Space with ⌃⌘ still held. Invoke it twice
-without interacting and the picker closes. Move the selection, type, click or scroll, then press
-the shortcut on a tone-capable emoji to open its skin tones. Opening from launcher search also lets
-the selected item's action run. Holding Space down once counts as one invocation.
 In the focused search field, ⌘A selects its complete text. Typing replaces the selection.
-Assign or remove that chord in Tinycast Settings while both apps run. The running standalone app
-yields it when Tinycast takes it, and can reclaim it when Tinycast releases it.
 
 Its index is not pruned at launch the way the UUID-keyed ones are: the installed set is scanned
 asynchronously and only while extensions are on, so at launch "not installed yet" and "gone" look
