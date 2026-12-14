@@ -210,6 +210,22 @@ struct ExtensionCleanupTests {
                 from: source, in: destination,
                 discard: { discarded.append($0); try FileManager.default.removeItem(at: $0) })
             expect(discarded.map(\.lastPathComponent) == ["fixture"], "the replaced version is handed to the Trash")
+            let bundle = destination.appendingPathComponent("fixture/main.js")
+            try Data("module.exports = 2;".utf8).write(to: source.appendingPathComponent("main.js"))
+            var live: [String?] = [], handed: [String?] = []
+            func main(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+            let refused = try? ExtensionCatalog.install(
+                from: source, in: destination,
+                discard: {
+                    live.append(main(bundle))
+                    handed.append(main($0.appendingPathComponent("main.js")))
+                    throw CocoaError(.fileWriteNoPermission)
+                })
+            expect(live == ["module.exports = 2;"], "the new version is in place before the old one leaves")
+            expect(handed == ["module.exports = {};"], "the old version is what the Trash is handed")
+            expect(
+                refused == nil && main(bundle) == "module.exports = {};",
+                "an update whose old version cannot be trashed puts that version back")
             let leftovers = try FileManager.default.contentsOfDirectory(atPath: destination.path)
             expect(leftovers == ["fixture"], "no staging folder outlives the swap")
             expect(

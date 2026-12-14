@@ -605,9 +605,10 @@ An install is guarded, because an extension runs as the user once it is in place
 - An update must name the extension it updates, so one listing can never take over another's folder,
   storage or sign-ins. A manifest or command name has to be one visible path segment (no `..`, no
   leading dot).
-- The new copy is staged beside the old one and swapped in only once complete, and the version it
-  replaces goes to the Trash. `extension-versions.json` keeps the replaced commit as
-  `previousCommitSHA`, so the change between the two can be looked up on GitHub.
+- The new copy is staged beside the old one and the two change places in one step once it is complete.
+  The version it replaces then goes to the Trash; if it can't, the two change back.
+  `extension-versions.json` keeps the replaced commit as `previousCommitSHA`, so the change between
+  the two can be looked up on GitHub.
 
 ## Shortcuts
 

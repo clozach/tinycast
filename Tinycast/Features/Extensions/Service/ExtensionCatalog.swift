@@ -208,7 +208,7 @@ enum ExtensionCatalog {
         }
     }
 
-    /// Never `.js.map`s; the version it replaces goes to the Trash once the new one is staged.
+    /// Never `.js.map`s; the version it replaces goes to the Trash once the new one is in place.
     @discardableResult
     static func install(
         from source: URL, in directory: URL = ExtensionCatalog.extensionsDirectory(),
@@ -234,9 +234,11 @@ enum ExtensionCatalog {
         guard !built.isEmpty else { throw InstallError.noBuiltCommands(manifest.title) }
 
         let destination = directory.appendingPathComponent(folder, isDirectory: true)
-        let staging = directory.appendingPathComponent(".staging-\(UUID().uuidString)", isDirectory: true)
+        let workspace = directory.appendingPathComponent(".staging-\(UUID().uuidString)", isDirectory: true)
+        // Named like the install, because the replaced version reaches the Trash from here.
+        let staging = workspace.appendingPathComponent(folder, isDirectory: true)
         do {
-            defer { try? fm.removeItem(at: staging) }
+            defer { try? fm.removeItem(at: workspace) }
             try fm.createDirectory(at: staging, withIntermediateDirectories: true)
             try fm.copyItem(
                 at: source.appendingPathComponent("package.json"),
@@ -257,8 +259,15 @@ enum ExtensionCatalog {
                     at: nodeModules, to: staging.appendingPathComponent("node_modules"))
             }
             try restoreExecutablePermissions(in: staging)
-            if fm.fileExists(atPath: destination.path) { try discard(destination) }
-            try fm.moveItem(at: staging, to: destination)
+            if fm.fileExists(atPath: destination.path) {
+                try exchange(staging, destination)
+                do { try discard(staging) } catch {
+                    try exchange(staging, destination)
+                    throw error
+                }
+            } else {
+                try fm.moveItem(at: staging, to: destination)
+            }
         } catch {
             throw InstallError.copyFailed(error.localizedDescription)
         }
@@ -266,6 +275,13 @@ enum ExtensionCatalog {
         // Re-read from the install location so the returned value points at the copy.
         let installedManifest = try ExtensionManifest.load(directory: destination)
         return InstalledExtension(manifest: installedManifest, directory: destination)
+    }
+
+    /// One step, so a command launched during an update finds the old version or the new one.
+    private static func exchange(_ first: URL, _ second: URL) throws {
+        guard renamex_np(first.path, second.path, UInt32(RENAME_SWAP)) == 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
     }
 
     /// One visible path segment, so no manifest can name `..`, a hidden folder or a nested path.
